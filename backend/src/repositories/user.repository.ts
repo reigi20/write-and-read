@@ -1,0 +1,59 @@
+/**
+ * FILE: repositories/user.repository.ts
+ * LAYER: repository = the ONLY place that writes SQL for a table. It converts database rows
+ * (snake_case, like display_name) into the objects the rest of the code uses (camelCase, displayName).
+ */
+
+import { query } from '../db/pool.js';
+import type { User } from '../types/domain.js';
+
+/** A row of the users table, as PostgreSQL returns it (snake_case). */
+interface UserRow {
+  id: number;
+  username: string;
+  email: string;
+  password_hash: string;
+  display_name: string;
+  bio: string | null;
+  avatar_url: string | null;
+  created_at: Date;
+}
+
+const toUser = (row: UserRow): User => ({
+  id: row.id,
+  username: row.username,
+  email: row.email,
+  displayName: row.display_name,
+  bio: row.bio,
+  avatarUrl: row.avatar_url,
+  createdAt: row.created_at,
+});
+
+/** Includes passwordHash: only for the login check, never send it to the client. */
+export async function findByEmailWithHash(email: string): Promise<(User & { passwordHash: string }) | null> {
+  const { rows } = await query<UserRow>('SELECT * FROM users WHERE lower(email) = lower($1)', [email]);
+  const row = rows[0];
+  return row ? { ...toUser(row), passwordHash: row.password_hash } : null;
+}
+
+export async function findById(id: number): Promise<User | null> {
+  const { rows } = await query<UserRow>('SELECT * FROM users WHERE id = $1', [id]);
+  return rows[0] ? toUser(rows[0]) : null;
+}
+
+export interface NewUser {
+  username: string;
+  email: string;
+  passwordHash: string;
+  displayName: string;
+}
+
+export async function create({ username, email, passwordHash, displayName }: NewUser): Promise<User> {
+  const { rows } = await query<UserRow>(
+    `INSERT INTO users (username, email, password_hash, display_name)
+     VALUES ($1, $2, $3, $4)
+     RETURNING *`,
+    [username, email, passwordHash, displayName],
+  );
+  return toUser(rows[0]!);
+}

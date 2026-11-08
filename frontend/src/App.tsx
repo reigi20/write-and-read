@@ -1,0 +1,46 @@
+/**
+ * FILE: App.tsx - the navigation map. The Navbar is outside <Routes>, so it shows on every page.
+ * <Routes> picks ONE <Route> by matching the URL; `:workId` and `:number` are blanks the URL fills in
+ * (read them with useParams()).
+ */
+import { Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import PageStub from './components/PageStub';
+import ProtectedRoute from './components/ProtectedRoute';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import WorkDetail from './pages/WorkDetail';
+import ChapterReader from './pages/ChapterReader';
+import Dashboard from './pages/Dashboard';
+
+// Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
+export default function App() {
+  return (
+    <>
+      <Navbar />
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/works/:workId" element={<WorkDetail />} />
+          <Route path="/works/:workId/chapters/:number" element={<ChapterReader/>} />
+          <Route path="/u/:username" element={<PageStub title="Profile" wireframe="W10" />} />
+
+          <Route element={<ProtectedRoute />}> 
+            <Route path="/library" element={<PageStub title="My library" wireframe="W08" />} />
+            <Route path="/dashboard" element={<Dashboard/>} />
+            <Route path="/dashboard/works/new" element={<PageStub title="New work" wireframe="W07" />} />
+            <Route path="/dashboard/works/:workId" element={<PageStub title="Edit work and chapters" wireframe="W07" />} />
+            <Route path="/notifications" element={<PageStub title="Notifications" wireframe="W09" />} />
+            <Route path="/checkout/success" element={<PageStub title="Payment received" wireframe="W05" />} />
+            <Route path="/checkout/cancel" element={<PageStub title="Payment cancelled" wireframe="W05" />} />
+          </Route>
+          
+          <Route path="*" element={<PageStub title="Page not found" phase="never" />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
