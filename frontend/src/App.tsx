@@ -13,6 +13,7 @@ import Register from './pages/Register';
 import WorkDetail from './pages/WorkDetail';
 import ChapterReader from './pages/ChapterReader';
 import Dashboard from './pages/Dashboard';
+import NewWork from './pages/NewWork';
 
 // Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
 export default function App() {
@@ -31,7 +32,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}> 
             <Route path="/library" element={<PageStub title="My library" wireframe="W08" />} />
             <Route path="/dashboard" element={<Dashboard/>} />
-            <Route path="/dashboard/works/new" element={<PageStub title="New work" wireframe="W07" />} />
+            <Route path="/dashboard/works/new" element={< NewWork />} />
             <Route path="/dashboard/works/:workId" element={<PageStub title="Edit work and chapters" wireframe="W07" />} />
             <Route path="/notifications" element={<PageStub title="Notifications" wireframe="W09" />} />
             <Route path="/checkout/success" element={<PageStub title="Payment received" wireframe="W05" />} />
