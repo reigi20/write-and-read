@@ -47,7 +47,7 @@ export default function Register() {
         <Field label="Email" id="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={fieldErrors.email} />
         <Field label="Password (min. 8 characters)" id="password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} error={fieldErrors.password} />
         {error && <p role="alert" className="rounded-md bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creating account…' : 'Sign up'}</button>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creating account…' : 'Register'}</button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
         Already registered? <Link to="/login" className="text-brand-700 underline">Log in</Link>

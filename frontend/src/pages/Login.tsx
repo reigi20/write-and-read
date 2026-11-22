@@ -40,7 +40,7 @@ export default function Login() {
         <button className="btn-primary w-full" disabled={busy || !email || !password}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
-        New here? <Link to="/register" className="text-brand-700 underline">Create an account</Link>
+        No Account yet? <Link to="/register" className="text-brand-700 underline">Register</Link>
       </p>
     </section>
   );
