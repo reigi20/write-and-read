@@ -24,3 +24,25 @@ export async function existsForWork(workId: number): Promise<boolean> {
   );
   return rows.length > 0;
 }
+
+export async function createPending(userId: number, chapterId: number, amountCents: number, stripeSessionId:string): Promise<void>{
+  await query(
+    `INSERT INTO purchases (user_id, chapter_id, amount_cents, stripe_session_id)
+     VALUES ($1,$2,$3,$4)`,
+    [userId, chapterId, amountCents, stripeSessionId],
+  );
+}
+
+export async function markCompleted(stripeSessionId: string): Promise<void> {
+  await query(
+    `UPDATE purchases SET status = 'completed' WHERE stripe_session_id = $1 AND status = 'pending'`,
+    [stripeSessionId],
+  );
+}
+
+export async function markFailed(stripeSessionId: string): Promise<void> {
+  await query(
+    `UPDATE purchases SET status = 'failed' WHERE stripe_session_id = $1 AND status = 'pending'`,
+    [stripeSessionId],
+  );
+}
