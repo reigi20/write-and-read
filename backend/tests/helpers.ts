@@ -3,11 +3,15 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { migrate } from '../src/db/migrate.js';
 import { pool } from '../src/db/pool.js';
+import { config } from '../src/config.js';
 
 export const app = createApp();
 export const api = () => request(app);
 
 export async function prepareDatabase() {
+  if (!config.databaseUrl.endsWith('_test')) {
+    throw new Error(`Refusing to run tests on "${config.databaseUrl}": it is not a test database.`);
+  }
   await migrate({ log: () => {} });
   await resetData();
 }

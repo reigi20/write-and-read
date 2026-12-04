@@ -2,6 +2,9 @@
 process.env.NODE_ENV = 'test';
 process.env.BCRYPT_ROUNDS = '4'; // fast hashing in tests
 process.env.JWT_SECRET = 'test-secret';
+process.env.STRIPE_SECRET_KEY = 'sk_test_dummy_for_tests';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_secret';
+process.env.FRONTEND_URL = 'http://localhost:5173';
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
   process.env.DATABASE_URL ??
