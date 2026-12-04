@@ -43,7 +43,7 @@ export async function createCheckout(
       },
     ],
     metadata: { userId: String(userId), chapterId: String(chapter.id) },
-    success_url: `${config.stripe.frontendUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${config.stripe.frontendUrl}/checkout/success?workId=${workId}&chapter=${chapter.number}`,
     cancel_url: `${config.stripe.frontendUrl}/checkout/cancel?workId=${workId}&chapter=${chapter.number}`,
   });
 

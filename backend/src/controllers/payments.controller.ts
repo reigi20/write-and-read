@@ -10,7 +10,7 @@ import { getStripe } from '../utils/stripe.js';
  * Stripe webhook. app.ts mounts this route BEFORE express.json() so req.body is the raw
  * Buffer, which Stripe needs to verify the signature. It is the only place where a
  * purchase becomes 'completed'.
- */
+ */ 
 export const webhook: RequestHandler = async (req, res, next) => {
   const signature = req.get("stripe-signature");
   if (!signature)
@@ -24,7 +24,8 @@ export const webhook: RequestHandler = async (req, res, next) => {
       signature,
       config.stripe.webhookSecret,
     );
-  } catch {
+  } catch (err){
+    console.error('Webhook signature check failed:', err instanceof Error ? err.message : err);
     throw new HttpError(400, "BAD_REQUEST", "Invalid Stripe signature");
   }
 

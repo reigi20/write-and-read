@@ -16,6 +16,8 @@ import Dashboard from './pages/Dashboard';
 import NewWork from './pages/NewWork';
 import ManageWork from './pages/ManageWork';
 import ChapterEditor from './pages/ChapterEditor';
+import CheckoutSuccess from './pages/CheckoutSuccess';
+import CheckoutCancel from './pages/CheckoutCancel';
 
 // Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
 export default function App() {
@@ -38,8 +40,8 @@ export default function App() {
             <Route path="/dashboard/works/:workId" element={< ManageWork/> } />
             <Route path="/dashboard/works/:workId/chapters/new" element={<ChapterEditor />} />
             <Route path="/notifications" element={<PageStub title="Notifications" wireframe="W09" />} />
-            <Route path="/checkout/success" element={<PageStub title="Payment received" wireframe="W05" />} />
-            <Route path="/checkout/cancel" element={<PageStub title="Payment cancelled" wireframe="W05" />} />
+            <Route path="/checkout/success" element={<CheckoutSuccess />} />
+            <Route path="/checkout/cancel" element={< CheckoutCancel />} />
           </Route>
           
           <Route path="*" element={<PageStub title="Page not found" phase="never" />} />

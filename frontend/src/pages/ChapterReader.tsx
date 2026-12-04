@@ -3,7 +3,7 @@
  * The page has THREE outcomes for the same URL: loading, text (200), "locked" (403) or an error.
  * The server decides who may read; this page only shows what it was given.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { ChapterResponse, PayWallDetails, WorkDetail as WorkDetailData} from "../api/types";
@@ -69,6 +69,17 @@ export default function ChapterReader() {
     retry: false,
   });
 
+  const checkout = useMutation({
+  mutationFn: () =>
+    api.post<{ url: string }>('/payments/checkout', {
+      workId: Number(workId),
+      chapterNumber: Number(number),
+    }),
+  onSuccess: ({ url }) => {
+    window.location.href = url;
+  },
+});
+
   if (isPending) return <p className="text-slate-500">Loading chapter...</p>;
   if (isError) {
     // 403 is not a failure: it means "buy this first". The server sent the price in error.details.
@@ -102,10 +113,21 @@ export default function ChapterReader() {
                 Log in to continue
               </Link>
             ) : (
-              <button className="btn-primary w-full sm:w-auto" disabled>
-                Buy chapter (coming soon)
+              <button
+                className="btn-primary"
+                onClick={() => checkout.mutate()}
+                disabled={checkout.isPending || checkout.isSuccess}
+              >
+                {checkout.isPending || checkout.isSuccess
+                  ? 'Redirecting to Stripe...'
+                  : `Unlock chapter · ${formatPrice(details.priceCents)}`}
               </button>
             )}
+            {checkout.isError && (
+              <p className="mt-2 text-sm text-red-600">{checkout.error.message}</p>
+            )}
+            <p className="mt-2 text-xs text-slate-500">Secure payment by Stripe (test mode)</p>
+            
           </div>
 
           {/* Nav buttons integrated */}
