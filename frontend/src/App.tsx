@@ -18,6 +18,7 @@ import ManageWork from './pages/ManageWork';
 import ChapterEditor from './pages/ChapterEditor';
 import CheckoutSuccess from './pages/CheckoutSuccess';
 import CheckoutCancel from './pages/CheckoutCancel';
+import Library from './pages/Library';
 
 // Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
 export default function App() {
@@ -34,7 +35,7 @@ export default function App() {
           <Route path="/u/:username" element={<PageStub title="Profile" wireframe="W10" />} />
 
           <Route element={<ProtectedRoute />}> 
-            <Route path="/library" element={<PageStub title="My library" wireframe="W08" />} />
+            <Route path="/library" element={< Library />} />
             <Route path="/dashboard" element={<Dashboard/>} />
             <Route path="/dashboard/works/new" element={< NewWork />} />
             <Route path="/dashboard/works/:workId" element={< ManageWork/> } />

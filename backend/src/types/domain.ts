@@ -81,3 +81,13 @@ export interface ChapterForReader {
   prevNumber: number | null;
   nextNumber: number | null;
 }
+
+/** One completed purchase, with enough data to show it and link to the chapter. */
+export interface PurchaseItem {
+  id: number;
+  amountCents: number;
+  currency: string;
+  purchasedAt: Date;
+  work: { id: number; title: string };
+  chapter: { number: number; title: string };
+}

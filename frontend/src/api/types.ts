@@ -89,3 +89,12 @@ export interface PayWallDetails{
 export interface MyWork extends WorkCard{
   draftChapterCount: number;
 }
+
+export interface PurchaseItem {
+  id: number;
+  amountCents: number;
+  currency: string;
+  purchasedAt: string; // ISO date text: JSON turns dates into strings
+  work: { id: number; title: string };
+  chapter: { number: number; title: string };
+}

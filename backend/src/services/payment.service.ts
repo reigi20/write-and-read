@@ -1,3 +1,5 @@
+import type { PurchaseItem } from '../types/domain.js';
+
 /** FILE: services/payment.service.ts - purchases. Today only the check used by the paywall; Stripe checkout comes in Phase 6. */
 import {config} from '../config.js';
 import { getStripe } from '../utils/stripe.js';
@@ -66,4 +68,8 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
     default:
       break; // any other event is ignored on purpose
   }
+}
+
+export function listPurchases(userId: number): Promise<PurchaseItem[]> {
+  return purchases.listCompletedByUser(userId);
 }

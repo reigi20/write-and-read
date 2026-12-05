@@ -268,4 +268,55 @@ describe("payments", () => {
     );
     assert.equal(rows[0].status, "pending");
   });
+
+  it("requires a login to see the purchase history", async () => {
+    const res = await api().get("/api/payments/purchases");
+    assert.equal(res.status, 401);
+  });
+
+  it("returns an empty list for a reader with no purchases", async () => {
+    const res = await api().get("/api/payments/purchases").set(bearer(marco.token));
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, { items: [] });
+  });
+
+  it("lists only my completed purchases", async () => {
+    const lucia = await newUser("lucia");
+    const secondNo = await createChapter(ana.token, workId, { title: "Paid two", isPaid: true, priceCents: 150 }, true);
+    const thirdNo = await createChapter(ana.token, workId, { title: "Paid three", isPaid: true, priceCents: 99 }, true);
+
+    await insertPurchase(marco.id, workId, paidNo, "completed"); // appears
+    await insertPurchase(marco.id, workId, secondNo, "completed"); // appears
+    await insertPurchase(marco.id, workId, thirdNo, "pending"); // must NOT appear: not paid
+    await insertPurchase(lucia.id, workId, paidNo, "completed"); // must NOT appear: someone else's
+
+    const res = await api().get("/api/payments/purchases").set(bearer(marco.token));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.items.length, 2);
+
+    const numbers = res.body.items.map((p: { chapter: { number: number } }) => p.chapter.number);
+    assert.deepEqual(numbers.sort(), [paidNo, secondNo].sort());
+
+    const item = res.body.items.find((p: { chapter: { number: number } }) => p.chapter.number === paidNo);
+    assert.equal(item.work.id, workId);
+    assert.equal(item.work.title, "My story"); // the default title createWork gives
+    assert.equal(item.chapter.title, "Paid one");
+    assert.equal(item.amountCents, 99);
+    assert.equal(item.currency, "EUR");
+  });
+
+  it("lists the newest purchase first", async () => {
+    const secondNo = await createChapter(ana.token, workId, { title: "Paid two", isPaid: true, priceCents: 99 }, true);
+    await insertPurchase(marco.id, workId, paidNo, "completed");
+    await insertPurchase(marco.id, workId, secondNo, "completed");
+    // Make the purchase of paidNo look one day older.
+    await pool.query(
+      "UPDATE purchases SET created_at = now() - interval '1 day' WHERE chapter_id = (SELECT id FROM chapters WHERE work_id = $1 AND chapter_number = $2)",
+      [workId, paidNo],
+    );
+
+    const res = await api().get("/api/payments/purchases").set(bearer(marco.token));
+    assert.equal(res.body.items[0].chapter.number, secondNo); // the newer one is first
+    assert.equal(res.body.items[1].chapter.number, paidNo);
+  });
 });

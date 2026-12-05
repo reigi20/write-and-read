@@ -77,3 +77,29 @@ Add a database change = add a new `backend/src/db/migrations/00N_name.sql`; it i
 ## Deployment (free tiers)
 Frontend on Vercel/Netlify (`VITE_API_URL` = backend URL), backend on Render (Docker, `backend/`, builds the TypeScript automatically), database on Neon or Supabase.
 Backend variables: `DATABASE_URL`, `JWT_SECRET` (required), `CORS_ORIGIN`, `STRIPE_*`. Render's free tier sleeps after inactivity, so the first request can take ~30 s.
+
+## Testing payments (optional)
+
+The app runs without Stripe. Only the "Unlock chapter" button needs it. Payments use
+Stripe **test mode**: no real money is involved.
+
+1. Create a free account at https://stripe.com and stay in **Test mode**.
+   In Developers > API keys, copy the **Secret key** (starts with `sk_test_`).
+2. Copy `backend/.env.example` to `backend/.env` and set `STRIPE_SECRET_KEY` to that key.
+   Never commit this file.
+3. Install the Stripe CLI (`brew install stripe/stripe-cli/stripe`) and run `stripe login`.
+4. In a separate terminal, leave this running while you test payments:
+
+       stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:4000/api/payments/webhook
+
+   Copy the `whsec_...` it prints into `STRIPE_WEBHOOK_SECRET` in `backend/.env`.
+5. Restart the backend: `docker compose up -d --force-recreate backend`.
+6. Log in as `lucia@example.com` / `password123`, open a locked (paid) chapter and press
+   **Unlock chapter**. Pay with card `4242 4242 4242 4242`, any future date and any CVC.
+   After paying, the chapter opens.
+
+Why the CLI is needed: Stripe cannot reach `localhost`, so the CLI forwards its events to
+the backend. The webhook is the only place where a purchase is marked as paid.
+
+The automated tests (`npm test` in `backend`) do not need Stripe: they use a fake Stripe client
+and signed test events.

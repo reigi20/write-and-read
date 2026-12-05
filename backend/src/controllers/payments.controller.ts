@@ -39,3 +39,7 @@ export async function checkout(req: Request, res: Response) {
     await paymentService.createCheckout(req.user!.id, workId, chapterNumber),
   );
 }
+
+export async function purchases(req: Request, res: Response) {
+  res.json({ items: await paymentService.listPurchases(req.user!.id) });
+}
