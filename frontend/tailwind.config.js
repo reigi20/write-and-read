@@ -7,5 +7,5 @@ export default {
       fontFamily: { serif: ['Georgia', 'Cambria', 'serif'] },
     },
   },
-  plugins: [],
+  plugins: [require('@tailwindcss/typography')],
 };

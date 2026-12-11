@@ -40,6 +40,7 @@ export default function App() {
             <Route path="/dashboard/works/new" element={< NewWork />} />
             <Route path="/dashboard/works/:workId" element={< ManageWork/> } />
             <Route path="/dashboard/works/:workId/chapters/new" element={<ChapterEditor />} />
+            <Route path="/dashboard/works/:workId/chapters/:number/edit" element={<ChapterEditor />} />
             <Route path="/notifications" element={<PageStub title="Notifications" wireframe="W09" />} />
             <Route path="/checkout/success" element={<CheckoutSuccess />} />
             <Route path="/checkout/cancel" element={< CheckoutCancel />} />

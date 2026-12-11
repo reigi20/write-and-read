@@ -30,12 +30,12 @@ export default function WorkDetail() {
   const { work } = data;
 
   return (
-    // Grid principal: 1 columna en móvil, 2 columnas en desktop (Izquierda ~320px, Derecha el resto)
+    
     <div className="mx-auto max-w-6xl grid gap-10 lg:grid-cols-[260px_1fr]">
       
-      {/* ═══════════ COLUMNA IZQUIERDA: PORTADA Y TARJETA DE AUTOR ═══════════ */}
+      {/* LEFT COLUMN */}
       <aside className="flex flex-col gap-6">
-        {/* Portada */}
+        {/* Cover */}
         <div className="aspect-[2/3] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
           {work.coverUrl ? (
             <img
@@ -51,10 +51,10 @@ export default function WorkDetail() {
           )}
         </div>
 
-        {/* Tarjeta de autor (como en la imagen) */}
+        {/* AUTHOR CARD */}
         <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-4">
           <div className="h-12 w-12 shrink-0 rounded-full bg-slate-200">
-            {/* Si tuvieras avatar del autor, lo pondrías aquí */}
+            {/* FOR AUTHOR AVATAR */}
           </div>
           <div className="min-w-0">
             <Link
@@ -70,10 +70,10 @@ export default function WorkDetail() {
         </div>
       </aside>
 
-      {/* ═══════════ COLUMNA DERECHA: INFO, BOTONES, SINOPSIS Y CAPÍTULOS ═══════════ */}
+      {/* RIGHT COLUMN */}
       <main className="space-y-8">
         
-        {/* --- Header Info --- */}
+        {/*  Header Info  */}
         <section className="space-y-4">
           <h1 className="font-serif text-3xl font-bold">{work.title}</h1>
           
@@ -87,7 +87,7 @@ export default function WorkDetail() {
             </Link>
           </p>
 
-          {/* Tags / Género */}
+          {/* Tags / Genres */}
           <ul className="flex flex-wrap gap-2">
             <li>
               <Link
@@ -107,7 +107,7 @@ export default function WorkDetail() {
             ))}
           </ul>
 
-          {/* Métricas */}
+          {/* Metrics not implemented yet */}
           <p className="flex items-center gap-2 text-sm text-slate-500">
             <span>♥ {work.likeCount} likes</span>
             <span className="text-slate-300">|</span>
@@ -116,7 +116,7 @@ export default function WorkDetail() {
             <span>{work.status}</span> {/* Ongoing o Published */}
           </p>
 
-          {/* Botones de acción (Like / Follow) */}
+          {/*  (Like / Follow) */}
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
@@ -137,7 +137,7 @@ export default function WorkDetail() {
           </div>
         </section>
 
-        {/* --- Sinopsis --- */}
+        {/* Synopsis */}
         <section className="space-y-2">
           <h2 className="font-serif text-xl font-bold">Synopsis</h2>
           {work.synopsis ? (
@@ -147,7 +147,7 @@ export default function WorkDetail() {
           )}
         </section>
 
-        {/* --- Lista de Capítulos --- */}
+        {/* Chapters list */}
         <section>
           <h2 className="font-serif text-xl font-bold">Chapters</h2>
           

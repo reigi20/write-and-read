@@ -22,6 +22,8 @@ export default function Dashboard() {
     },
   });
 
+  
+
   if (isPending) return <p className="text-slate-500">Loading works...</p>;
   if (isError)
     return (
@@ -30,12 +32,11 @@ export default function Dashboard() {
       </p>
     );
 
-  
-  const stats = {
-    followers: 42,
-    totalLikes: 310,
-    chaptersSold: 18,
-  };
+  const works = data.items;
+  const totalLikes = works.reduce((sum, w) => sum + w.likeCount, 0);
+  const followers = works[0]?.authorFollowerCount ?? 0;
+  const publishedChapters = works.reduce((sum, w) => sum + w.chapterCount, 0);
+  const draftChapters = works.reduce((sum, w) => sum + w.draftChapterCount, 0); 
 
   return (
     <div className="space-y-8">
@@ -50,23 +51,29 @@ export default function Dashboard() {
       </div>
 
       {/*  STATS CARDS  */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <p className="text-sm text-slate-500">Followers</p>
           <p className="mt-1 text-3xl font-bold text-slate-900">
-            {stats.followers}
+            {followers}   
           </p>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <p className="text-sm text-slate-500">Total likes</p>
           <p className="mt-1 text-3xl font-bold text-slate-900">
-            {stats.totalLikes}
+            {totalLikes}
           </p>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-sm text-slate-500">Chapters sold</p>
+          <p className="text-sm text-slate-500">Published chapters</p>
           <p className="mt-1 text-3xl font-bold text-slate-900">
-            {stats.chaptersSold}
+            {publishedChapters}
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="text-sm text-slate-500">Draft chapters</p>
+          <p className="mt-1 text-3xl font-bold text-slate-900">
+            {draftChapters}
           </p>
         </div>
       </div>
@@ -105,7 +112,14 @@ export default function Dashboard() {
                     <div className="flex items-center gap-4">
                       {/* Cover Thumbnail */}
                       <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-slate-200">
-                        {w.coverUrl}
+                        {w.coverUrl && (
+                          <img
+                            src={w.coverUrl}
+                            alt={`Cover of ${w.title}`}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 hover:scale-110"
+                          />
+                        )}
                       </div>
                       {/* Title and Genre */}
                       <div>
@@ -142,9 +156,7 @@ export default function Dashboard() {
                   </td>
 
                   {/* Comments Column  */}
-                  <td className="px-6 py-4 text-center text-slate-700">
-                    {0}
-                  </td>
+                  <td className="px-6 py-4 text-center text-slate-700">{0}</td>
 
                   {/* Actions Column */}
                   <td className="px-6 py-4 text-right">

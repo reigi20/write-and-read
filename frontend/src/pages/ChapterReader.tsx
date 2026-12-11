@@ -9,6 +9,7 @@ import { api, ApiError } from "../api/client";
 import type { ChapterResponse, PayWallDetails, WorkDetail as WorkDetailData} from "../api/types";
 import { formatPrice } from "../utils/format";
 import Breadcrumbs from "../components/Breadcrumbs";
+import ReactMarkdown from 'react-markdown';
 
 function ChapterNav({
   workId,
@@ -158,8 +159,8 @@ export default function ChapterReader() {
       />
 
       <h1 className="font-serif text-3xl font-bold">{data.chapter.title}</h1>
-      <div className="whitespace-pre-line leading-relaxed">
-        {data.chapter.content}
+      <div className="prose prose-slate max-w-none">
+        <ReactMarkdown components={{ h1: "h2" }}>{data.chapter.content}</ReactMarkdown>
       </div>
 
       <ChapterNav
