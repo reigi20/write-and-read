@@ -4,8 +4,8 @@ import { z } from 'zod';
 const id = z.coerce.number().int().positive();
 export const chapterParamsSchema = z.object({ workId: id, number: id });
 
-// Stripe cannot charge less than 0.50 EUR, so that is the minimum price.
-export const MIN_PRICE_CENTS = 50;
+// Stripe cannot charge less than 0.99 EUR, so that is the minimum price.
+export const MIN_PRICE_CENTS = 99;
 export const MAX_PRICE_CENTS = 50_000;
 
 const title = z.string().trim().min(1, 'Title is required').max(150);

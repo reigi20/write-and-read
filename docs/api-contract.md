@@ -51,7 +51,7 @@ Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN
 | ✅ | `DELETE /:number` | ✔ author | 204. **409 if the chapter has been purchased**. Numbers are never reused |
 | 🚧 P7 | `GET/POST /:number/comments` | optional / ✔ | |
 
-**Price rule:** a free chapter has no price; a paid chapter has `priceCents` between 50 (0.50 EUR, Stripe's minimum) and 50000.
+**Price rule:** a free chapter has no price; a paid chapter has `priceCents` between 99 (0.99 EUR) and 50000.
 
 ### The paywall (`GET /:number`)
 | Who is asking | Chapter | Result |

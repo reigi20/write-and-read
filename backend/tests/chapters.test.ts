@@ -57,6 +57,7 @@ describe('chapters and the paywall', () => {
       assert.equal((await post({ isPaid: false, priceCents: 99 })).status, 400);
       assert.equal((await post({ isPaid: true, priceCents: 10 })).status, 400); // below Stripe's minimum
       assert.equal((await post({ isPaid: true, priceCents: 9.5 })).status, 400);
+      assert.equal((await post({ isPaid: true, priceCents: 98 })).status, 400);
       const ok = await post({ isPaid: true, priceCents: 99 });
       assert.equal(ok.status, 201);
       assert.equal(ok.body.chapter.priceCents, 99);

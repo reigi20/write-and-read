@@ -59,9 +59,9 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
     onSuccess: refreshAndGoBack,
   });
 
-  // --- VALIDATION (minimum price is 0.50 EUR) ---
+  // --- VALIDATION (minimum price is 0.99 EUR) ---
   const priceCents = Math.round(parseFloat(priceText.replace(",", ".")) * 100);
-  const priceInvalid = isPaid && (Number.isNaN(priceCents) || priceCents < 50);
+  const priceInvalid = isPaid && (Number.isNaN(priceCents) || priceCents < 99);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -213,7 +213,7 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
                   className="w-full rounded-md border border-slate-300 py-2 pl-8 pr-3 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>
-              <p className="text-xs text-slate-500">Minimum price: 0.50 €.</p>
+              <p className="text-xs text-slate-500">Minimum price: 0.99 €.</p>
               {isEditing && (
                 <p className="text-xs text-slate-500">
                   Readers who already bought this chapter keep it. A new price
@@ -222,7 +222,7 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
               )}
               {priceInvalid && (
                 <p className="text-xs text-red-600">
-                  Please enter a price of at least 0.50.
+                  Please enter a price of at least 0.99.
                 </p>
               )}
               {errorFor("priceCents") && (
