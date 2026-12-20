@@ -205,3 +205,30 @@ export async function update(id: number, changes: UpdateWorkInput): Promise<void
 export async function remove(id: number): Promise<void> {
   await query('DELETE FROM works WHERE id = $1', [id]);
 }
+
+export async function likeStatus(userId: number, workId: number): Promise<{ likeCount: number; liked: boolean }> {
+  const { rows } = await query<{ like_count: number; liked: boolean }>(
+    `SELECT count(*)::int                       AS like_count,
+    COALESCE(bool_or(user_id = $1), false) AS liked
+    FROM work_likes
+    WHERE work_id = $2`,
+    [userId, workId],
+  );
+  const row = rows[0]!;
+  return { likeCount: row.like_count, liked: row.liked };
+}
+
+export async function addLike(userId:number, workId: number): Promise<void> {
+  await query (
+    `INSERT INTO work_likes (user_id, work_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+    [userId, workId],
+  );
+  
+}
+
+export async function removeLike(userId:number, workId: number): Promise<void> {
+  await query (
+    `DELETE FROM work_likes WHERE user_id = $1 AND work_id = $2`,
+    [userId, workId],
+  );
+}

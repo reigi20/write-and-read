@@ -90,9 +90,9 @@ describe('authentication', () => {
 
   describe('endpoints of the contract that are not built yet', () => {
     it('ask for a login first (401), then answer 501 when logged in', async () => {
-      assert.equal((await api().put('/api/works/1/like')).status, 401);
+      assert.equal((await api().put('/api/users/ana/follow')).status, 401);
       const { token } = await registerUser();
-      const res = await api().put('/api/works/1/like').set('Authorization', `Bearer ${token}`);
+      const res = await api().put('/api/users/ana/follow').set('Authorization', `Bearer ${token}`);
       assert.equal(res.status, 501);
       assert.equal(res.body.error.code, 'NOT_IMPLEMENTED');
     });

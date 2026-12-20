@@ -3,7 +3,6 @@ import { Router } from 'express';
 import * as controller from '../controllers/work.controller.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { notImplemented } from '../utils/httpError.js';
 import {
   createWorkSchema,
   listWorksQuerySchema,
@@ -28,9 +27,9 @@ router.get('/:id', optionalAuth, idParams, controller.detail);
 router.patch('/:id', authenticate, idParams, validate(updateWorkSchema), controller.update);
 router.delete('/:id', authenticate, idParams, controller.remove);
 
-// ---- Likes (Phase 7) ---------------------------------------------------------------------------
-router.put('/:id/like', authenticate, notImplemented('Phase 7'));
-router.delete('/:id/like', authenticate, notImplemented('Phase 7'));
+// ---- Likes  ---------------------------------------------------------------------------
+router.put('/:id/like', authenticate, idParams, controller.like);
+router.delete('/:id/like', authenticate, idParams, controller.unlike);
 
 // ---- Chapters and their comments ----------------------------------------------------------------
 router.use('/:workId/chapters', chaptersRouter);

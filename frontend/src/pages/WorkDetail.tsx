@@ -1,10 +1,11 @@
 /** FILE: pages/WorkDetail.tsx - one story: cover + author left, info + chapters right. */
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import type { WorkDetail as WorkDetailData } from "../api/types";
 import { formatPrice } from "../utils/format";
+import { useAuth } from "../context/AuthContext";
 
 export default function WorkDetail() {
   const { workId } = useParams();
@@ -19,6 +20,20 @@ export default function WorkDetail() {
     [data?.chapters],
   );
 
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const toggleLike = useMutation({
+    mutationFn: (liked: boolean) =>
+      liked
+        ? api.delete(`/works/${workId}/like`) // already liked -> remove
+        : api.put(`/works/${workId}/like`), // not liked -> add
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["work", workId] });
+    },
+  });
+
   if (isPending) return <p className="text-slate-500">Loading story…</p>;
   if (isError)
     return (
@@ -30,9 +45,7 @@ export default function WorkDetail() {
   const { work } = data;
 
   return (
-    
     <div className="mx-auto max-w-6xl grid gap-10 lg:grid-cols-[260px_1fr]">
-      
       {/* LEFT COLUMN */}
       <aside className="flex flex-col gap-6">
         {/* Cover */}
@@ -64,7 +77,8 @@ export default function WorkDetail() {
               {work.author.displayName}
             </Link>
             <p className="text-sm text-slate-500">
-              {work.authorFollowerCount} {work.authorFollowerCount === 1 ? "follower" : "followers"}
+              {work.authorFollowerCount}{" "}
+              {work.authorFollowerCount === 1 ? "follower" : "followers"}
             </p>
           </div>
         </div>
@@ -72,11 +86,10 @@ export default function WorkDetail() {
 
       {/* RIGHT COLUMN */}
       <main className="space-y-8">
-        
         {/*  Header Info  */}
         <section className="space-y-4">
           <h1 className="font-serif text-3xl font-bold">{work.title}</h1>
-          
+
           <p className="text-sm text-slate-500">
             by{" "}
             <Link
@@ -121,10 +134,13 @@ export default function WorkDetail() {
             <button
               type="button"
               className="btn-secondary flex items-center gap-2"
-              // TODO: useMutation → POST /works/:id/like
-              onClick={() => console.log("like work", work.id)}
+              disabled={toggleLike.isPending}
+              onClick={() => {
+                if (!user) return navigate("/login");
+                toggleLike.mutate(data.likedByMe);
+              }}
             >
-              ♥ Like
+              {data.likedByMe ? "♥ Liked" : "♡ Like"}
             </button>
             <button
               type="button"
@@ -150,7 +166,7 @@ export default function WorkDetail() {
         {/* Chapters list */}
         <section>
           <h2 className="font-serif text-xl font-bold">Chapters</h2>
-          
+
           {publishedChapters.length === 0 ? (
             <p className="mt-2 text-sm text-slate-500">No chapters yet.</p>
           ) : (
@@ -188,7 +204,6 @@ export default function WorkDetail() {
             </ul>
           )}
         </section>
-
       </main>
     </div>
   );

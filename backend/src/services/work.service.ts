@@ -54,7 +54,8 @@ export async function getDetail(workId: number, viewerId?: number): Promise<Work
   const isAuthor = viewerId === work.author.id;
   // chapterCount counts PUBLISHED chapters: a work with none yet is hidden from everyone but its author.
   if (!isAuthor && work.chapterCount === 0) throw notFound('Work not found');
-  return { work, chapters: await chapters.listByWork(workId, isAuthor) };
+  const likedByMe = viewerId ? (await works.likeStatus(viewerId, workId)).liked : false;
+  return { work, chapters: await chapters.listByWork(workId, isAuthor) , likedByMe};
 }
 
 /** Edits a work. Only the author may do it, and only the fields that were sent are changed. */
@@ -76,4 +77,27 @@ export async function remove(workId: number, userId: number): Promise<void> {
     throw conflict('This work has purchased chapters and cannot be deleted');
   }
   await works.remove(workId);
+}
+
+/** Throws 404 if the work does not exist or is hidden from this user (no published chapter and not the author). */
+async function assertVisible(workId: number, userId: number): Promise<void> {
+  const info = await works.findVisibility(workId);
+  if (!info) throw notFound('Work not found');
+  if (!info.hasPublishedChapter && info.authorId !== userId) throw notFound('Work not found');
+}
+
+export async function like(workId: number, userId: number): Promise<{ likeCount: number; liked: boolean }> {
+  await assertVisible(workId, userId);
+  
+  await works.addLike(userId, workId);
+
+  return await works.likeStatus(userId, workId);
+}
+
+export async function unlike(workId: number, userId: number): Promise<{ likeCount: number; liked: boolean }> {
+  await assertVisible(workId, userId);
+  
+  await works.removeLike(userId, workId);
+
+  return await works.likeStatus(userId, workId);
 }

@@ -34,3 +34,11 @@ export async function remove(req: Request, res: Response) {
   await workService.remove(workId(req), userId(req));
   res.status(204).end();
 }
+
+export async function like(req: Request, res: Response) {
+  res.json(await workService.like(workId(req), userId(req)));
+}
+
+export async function unlike(req: Request, res: Response) {
+  res.json(await workService.unlike(workId(req), userId(req)));
+}

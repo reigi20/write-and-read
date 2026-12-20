@@ -70,6 +70,7 @@ export interface ChapterSummary {
 export interface WorkDetail {
   work: WorkCard;
   chapters: ChapterSummary[];
+  likedByMe: boolean;
 }
 
 export interface ChapterResponse {
