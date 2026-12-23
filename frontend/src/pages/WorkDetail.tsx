@@ -34,6 +34,21 @@ export default function WorkDetail() {
     },
   });
 
+  const toggleFollow = useMutation({
+    mutationFn: ({
+      username,
+      following,
+    }: {
+      username: string;
+      following: boolean;
+    }) =>
+      following
+        ? api.delete(`/users/${username}/follow`)
+        : api.put(`/users/${username}/follow`),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["work", workId] }),
+  });
+
   if (isPending) return <p className="text-slate-500">Loading story…</p>;
   if (isError)
     return (
@@ -142,14 +157,21 @@ export default function WorkDetail() {
             >
               {data.likedByMe ? "♥ Liked" : "♡ Like"}
             </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              // TODO: useMutation → POST /users/:username/follow
-              onClick={() => console.log("follow author", work.author.username)}
-            >
-              Follow author
-            </button>
+            {user?.id !== work.author.id && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  if (!user) return navigate("/login");
+                  toggleFollow.mutate({
+                    username: work.author.username,
+                    following: data.followingAuthor,
+                  });
+                }}
+              >
+                {data.followingAuthor ? "Following" : "Follow author"}
+              </button>
+            )}
           </div>
         </section>
 

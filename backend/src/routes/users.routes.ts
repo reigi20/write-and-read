@@ -1,14 +1,20 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { notImplemented } from '../utils/httpError.js';
+import * as controller from '../controllers/user.controller.js';
+import { validate } from '../middleware/validate.js';
+import { userParamsSchema } from '../validation/user.schemas.js';
 
 const router = Router();
+const usernameParams = validate(userParamsSchema, 'params');
 
 // "/me" before "/:username" so it is not read as a username.
 router.patch('/me', authenticate, notImplemented('Phase 7')); // edit own profile
 
+
 router.get('/:username', notImplemented('Phase 7')); // public profile + works
-router.put('/:username/follow', authenticate, notImplemented('Phase 7'));
-router.delete('/:username/follow', authenticate, notImplemented('Phase 7'));
+router.put('/:username/follow', authenticate, usernameParams, controller.follow);
+router.delete('/:username/follow', authenticate, usernameParams, controller.unfollow);
+
 
 export default router;

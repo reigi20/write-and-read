@@ -9,6 +9,7 @@ import type { MyWork, Paginated, WorkCard, WorkDetail } from '../types/domain.js
 import { conflict, forbidden, HttpError, notFound } from '../utils/httpError.js';
 import { FOREIGN_KEY_VIOLATION, isPgError } from '../utils/pgError.js';
 import type { CreateWorkInput, ListWorksQuery, UpdateWorkInput } from '../validation/work.schemas.js';
+import * as users from '../repositories/user.repository.js';
 
 /** Public catalogue with filters; adds the paging numbers the frontend needs (totalPages). */
 export async function search(filters: ListWorksQuery): Promise<Paginated<WorkCard>> {
@@ -55,7 +56,9 @@ export async function getDetail(workId: number, viewerId?: number): Promise<Work
   // chapterCount counts PUBLISHED chapters: a work with none yet is hidden from everyone but its author.
   if (!isAuthor && work.chapterCount === 0) throw notFound('Work not found');
   const likedByMe = viewerId ? (await works.likeStatus(viewerId, workId)).liked : false;
-  return { work, chapters: await chapters.listByWork(workId, isAuthor) , likedByMe};
+  const followingAuthor =
+  viewerId && !isAuthor ? (await users.followStatus(viewerId, work.author.id)).following : false;
+  return { work, chapters: await chapters.listByWork(workId, isAuthor) , likedByMe, followingAuthor};
 }
 
 /** Edits a work. Only the author may do it, and only the fields that were sent are changed. */

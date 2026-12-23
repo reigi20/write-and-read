@@ -75,6 +75,7 @@ export interface WorkDetail {
   work: WorkCard;
   chapters: ChapterSummary[];
   likedByMe: boolean;
+  followingAuthor: boolean;
 }
 
 export interface ChapterForReader {
