@@ -19,6 +19,7 @@ import ChapterEditor from './pages/ChapterEditor';
 import CheckoutSuccess from './pages/CheckoutSuccess';
 import CheckoutCancel from './pages/CheckoutCancel';
 import Library from './pages/Library';
+import Profile from './pages/Profile';
 
 // Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
 export default function App() {
@@ -32,7 +33,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/works/:workId" element={<WorkDetail />} />
           <Route path="/works/:workId/chapters/:number" element={<ChapterReader/>} />
-          <Route path="/u/:username" element={<PageStub title="Profile" wireframe="W10" />} />
+          <Route path="/u/:username" element={< Profile />} />
 
           <Route element={<ProtectedRoute />}> 
             <Route path="/library" element={< Library />} />

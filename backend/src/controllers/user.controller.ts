@@ -15,3 +15,7 @@ export async function follow(req: Request, res: Response) {
 export async function unfollow(req: Request, res: Response) {
     res.json(await userService.unfollow(userId(req), username(req)));
 } 
+
+export async function profile(req: Request, res: Response) {
+  res.json(await userService.getProfile(username(req), req.user?.id));
+}

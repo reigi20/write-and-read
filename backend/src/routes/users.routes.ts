@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, optionalAuth } from '../middleware/auth.js';
 import { notImplemented } from '../utils/httpError.js';
 import * as controller from '../controllers/user.controller.js';
 import { validate } from '../middleware/validate.js';
@@ -12,7 +12,7 @@ const usernameParams = validate(userParamsSchema, 'params');
 router.patch('/me', authenticate, notImplemented('Phase 7')); // edit own profile
 
 
-router.get('/:username', notImplemented('Phase 7')); // public profile + works
+router.get('/:username', optionalAuth, usernameParams, controller.profile); // public profile + works
 router.put('/:username/follow', authenticate, usernameParams, controller.follow);
 router.delete('/:username/follow', authenticate, usernameParams, controller.unfollow);
 

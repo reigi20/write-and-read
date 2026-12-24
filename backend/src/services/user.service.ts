@@ -3,7 +3,8 @@
  */
 import * as users from '../repositories/user.repository.js';
 import { HttpError, notFound } from '../utils/httpError.js';
-
+import * as worksRepo from '../repositories/work.repository.js';
+import { PublicProfile } from '../types/domain.js';
 
 /** Finds the user to follow/unfollow by username. Throws 404 if there is none. */
 async function findTarget(username: string) {
@@ -27,5 +28,24 @@ export async function unfollow(followerId: number, username: string): Promise<{ 
   await users.removeFollow(followerId, target.id);
 
   return users.followStatus(followerId, target.id);
+}
+
+export async function getProfile(username: string, viewerId?:number): Promise <PublicProfile>{
+  const target = await findTarget(username);
+  const works = await worksRepo.listPublicByAuthor(target.id);
+  const status = await users.followStatus(viewerId ?? 0, target.id);//unlogged user 
+  return {
+  user: {
+    id: target.id,
+    username: target.username,
+    displayName: target.displayName,
+    bio: target.bio,
+    avatarUrl: target.avatarUrl,
+    createdAt: target.createdAt,
+    followerCount: status.followerCount,
+  },
+  works,
+  following: status.following,
+};
 }
 

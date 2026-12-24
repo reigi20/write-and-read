@@ -232,3 +232,16 @@ export async function removeLike(userId:number, workId: number): Promise<void> {
     [userId, workId],
   );
 }
+
+export async function listPublicByAuthor(authorId:number): Promise<WorkCard[]> {
+  const { rows } = await query<WorkCardRow>(
+    `SELECT ${CARD_COLUMNS}
+     ${CARD_FROM}
+     WHERE w.author_id = $1 
+     AND EXISTS (SELECT 1 FROM chapters c WHERE c.work_id = w.id AND c.status = 'published')
+     ORDER BY w.created_at DESC`,
+    [authorId],
+  );
+  return rows.map(toWorkCard);
+}
+

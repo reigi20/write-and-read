@@ -107,3 +107,17 @@ export interface Comment {
   createdAt: string; // the API sends a date as text
   author: { id: number; username: string; displayName: string };
 }
+
+export interface PublicProfile {
+  user: {
+    id: number;
+    username: string;
+    displayName: string;
+    bio: string | null;
+    avatarUrl: string | null;
+    createdAt: string;
+    followerCount: number;
+  };
+  works: WorkCard[];
+  following: boolean;
+}

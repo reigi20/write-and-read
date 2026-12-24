@@ -100,3 +100,9 @@ export interface Comment {
   createdAt: Date;
   author: { id: number; username: string; displayName: string };
 }
+
+export interface PublicProfile{
+  user:{ id:number; username: string; displayName: string; bio: string|null; avatarUrl: string|null; createdAt: Date; followerCount: number};
+  works: WorkCard[];
+  following: boolean;
+}
