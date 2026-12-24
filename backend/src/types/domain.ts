@@ -93,3 +93,10 @@ export interface PurchaseItem {
   work: { id: number; title: string };
   chapter: { number: number; title: string };
 }
+
+export interface Comment {
+  id: number;
+  content: string;
+  createdAt: Date;
+  author: { id: number; username: string; displayName: string };
+}

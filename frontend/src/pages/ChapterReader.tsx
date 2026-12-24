@@ -10,6 +10,7 @@ import type { ChapterResponse, PayWallDetails, WorkDetail as WorkDetailData} fro
 import { formatPrice } from "../utils/format";
 import Breadcrumbs from "../components/Breadcrumbs";
 import ReactMarkdown from 'react-markdown';
+import Comments from "../components/Comments";
 
 function ChapterNav({
   workId,
@@ -168,6 +169,8 @@ export default function ChapterReader() {
         prevNumber={data.prevNumber}
         nextNumber={data.nextNumber}
       />
+
+      <Comments workId={workId!} number={number!} />
     </article>
   );
 }

@@ -100,3 +100,10 @@ export interface PurchaseItem {
   work: { id: number; title: string };
   chapter: { number: number; title: string };
 }
+
+export interface Comment {
+  id: number;
+  content: string;
+  createdAt: string; // the API sends a date as text
+  author: { id: number; username: string; displayName: string };
+}
