@@ -1,5 +1,5 @@
 /** FILE: pages/ChapterEditor.tsx - Create or Edit a chapter (wireframe W09). */
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -31,6 +31,7 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
   const [priceText, setPriceText] = useState(
     chapter?.priceCents != null ? (chapter.priceCents / 100).toFixed(2) : "",
   );
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Only to show the real work title in the breadcrumb
   const { data: workData } = useQuery({
@@ -70,6 +71,42 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
       content,
       isPaid,
       ...(isPaid ? { priceCents } : {}),
+    });
+  }
+
+  function wrapSelection(before: string, after: string, placeholder: string) {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = content.slice(start, end) || placeholder;
+
+    setContent(
+      content.slice(0, start) + before + selected + after + content.slice(end),
+    );
+
+    // After React redraws, put the cursor back and select the inserted text.
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(
+        start + before.length,
+        start + before.length + selected.length,
+      );
+    });
+  }
+
+  function prefixLine(prefix: string) {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    // The line starts after the previous line break (or at 0 for the first line).
+    const lineStart = content.lastIndexOf("\n", start - 1) + 1;
+
+    setContent(content.slice(0, lineStart) + prefix + content.slice(lineStart));
+
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length);
     });
   }
 
@@ -113,17 +150,49 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
         )}
       </div>
 
-      {/* TOOLBAR (not working yet) */}
+      {/* TOOLBAR: inserts Markdown around the selected text */}
       <div className="flex gap-2">
-        {["B", "I", "H1", '"', "link"].map((btn) => (
+        {[
+          {
+            label: "B",
+            title: "Bold",
+            className: "font-bold",
+            run: () => wrapSelection("**", "**", "bold text"),
+          },
+          {
+            label: "I",
+            title: "Italic",
+            className: "italic",
+            run: () => wrapSelection("*", "*", "italic text"),
+          },
+          {
+            label: "H1",
+            title: "Heading",
+            className: "",
+            run: () => prefixLine("# "),
+          },
+          {
+            label: "”",
+            title: "Quote",
+            className: "",
+            run: () => prefixLine("> "),
+          },
+          {
+            label: "link",
+            title: "Link",
+            className: "underline",
+            run: () => wrapSelection("[", "](https://)", "link text"),
+          },
+        ].map((b) => (
           <button
-            key={btn}
+            key={b.title}
             type="button"
-            disabled
-            title="Coming soon"
-            className="rounded border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-700 opacity-60"
+            title={b.title}
+            aria-label={b.title}
+            onClick={b.run}
+            className={`rounded border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-50 ${b.className}`}
           >
-            {btn}
+            {b.label}
           </button>
         ))}
       </div>
@@ -136,6 +205,7 @@ function ChapterForm({ chapter }: { chapter?: ChapterResponse["chapter"] }) {
           </label>
           <textarea
             value={content}
+            ref={textareaRef}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Write your chapter here..."
             className="h-[600px] w-full resize-none rounded-lg border border-slate-300 p-4 font-mono text-sm focus:border-brand-500 focus:outline-none"
