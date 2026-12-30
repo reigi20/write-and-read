@@ -131,7 +131,7 @@ export default function Dashboard() {
                         </Link>
                         <div className="mt-1">
                           <span className="inline-block rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-500">
-                            {w.genre?.name || "Fantasy"}
+                            {w.genre.name}
                           </span>
                         </div>
                       </div>
@@ -152,11 +152,11 @@ export default function Dashboard() {
 
                   {/* Likes Column  */}
                   <td className="px-6 py-4 text-center text-slate-700">
-                    ♥ {0}
+                    ♥ {w.likeCount}
                   </td>
 
                   {/* Comments Column  */}
-                  <td className="px-6 py-4 text-center text-slate-700">{0}</td>
+                  <td className="px-6 py-4 text-center text-slate-700">{w.commentCount}</td>
 
                   {/* Actions Column */}
                   <td className="px-6 py-4 text-right">

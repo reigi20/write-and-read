@@ -136,3 +136,8 @@ export interface NotificationList {
   items: AppNotification[];
   unreadCount: number;
 }
+
+export interface MyWork extends WorkCard {
+  draftChapterCount: number;
+  commentCount: number;
+}
