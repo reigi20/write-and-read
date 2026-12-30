@@ -20,6 +20,7 @@ import CheckoutSuccess from './pages/CheckoutSuccess';
 import CheckoutCancel from './pages/CheckoutCancel';
 import Library from './pages/Library';
 import Profile from './pages/Profile';
+import NotificationsPage from './pages/Notifications';  
 
 // Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
 export default function App() {
@@ -42,7 +43,7 @@ export default function App() {
             <Route path="/dashboard/works/:workId" element={< ManageWork/> } />
             <Route path="/dashboard/works/:workId/chapters/new" element={<ChapterEditor />} />
             <Route path="/dashboard/works/:workId/chapters/:number/edit" element={<ChapterEditor />} />
-            <Route path="/notifications" element={<PageStub title="Notifications" wireframe="W09" />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/checkout/success" element={<CheckoutSuccess />} />
             <Route path="/checkout/cancel" element={< CheckoutCancel />} />
           </Route>

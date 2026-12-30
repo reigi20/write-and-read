@@ -13,6 +13,7 @@ import { isPgError, UNIQUE_VIOLATION } from '../utils/pgError.js';
 import { priceRuleError, type CreateChapterInput, type UpdateChapterInput } from '../validation/chapter.schemas.js';
 import * as payments from './payment.service.js';
 import { assertAuthor } from './work.service.js';
+import * as notifications from '../repositories/notification.repository.js';
 
 const validationError = (field: string, message: string) =>
   new HttpError(400, 'VALIDATION_ERROR', 'Invalid request data', [{ field, message }]);
@@ -114,8 +115,11 @@ export async function update(
 
 export async function publish(workId: number, number: number, userId: number): Promise<Chapter> {
   const current = await loadOwnChapter(workId, number, userId);
-  // Phase 7 will notify the author's followers here when the chapter goes from draft to published.
-  return chapters.publish(current.id);
+  const wasDraft = current.status !== 'published';
+  const published = await chapters.publish(current.id);
+  // Only the first publication notifies; publishing again changes nothing.
+  if (wasDraft) await notifications.createForFollowers(userId, current.id);
+  return published;
 }
 
 export async function remove(workId: number, number: number, userId: number): Promise<void> {
@@ -125,3 +129,4 @@ export async function remove(workId: number, number: number, userId: number): Pr
   }
   await chapters.remove(current.id);
 }
+

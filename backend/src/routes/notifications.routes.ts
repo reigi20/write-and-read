@@ -1,12 +1,15 @@
+/** FILE: routes/notifications.routes.ts - /api/notifications/* (always needs a login). */
 import { Router } from 'express';
+import * as controller from '../controllers/notification.controller.js';
 import { authenticate } from '../middleware/auth.js';
-import { notImplemented } from '../utils/httpError.js';
+import { validate } from '../middleware/validate.js';
+import { notificationParamsSchema } from '../validation/notification.schemas.js';
 
 const router = Router();
 
 router.use(authenticate);
-router.get('/', notImplemented('Phase 7'));
-router.post('/read-all', notImplemented('Phase 7')); // before "/:id/read" to keep paths unambiguous
-router.post('/:id/read', notImplemented('Phase 7'));
+router.get('/', controller.list);
+router.post('/read-all', controller.markAllRead); // before "/:id/read" so "read-all" is not taken as an id
+router.post('/:id/read', validate(notificationParamsSchema, 'params'), controller.markRead);
 
 export default router;

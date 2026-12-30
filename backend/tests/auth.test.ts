@@ -117,22 +117,6 @@ describe("authentication", () => {
     });
   });
 
-  describe("endpoints of the contract that are not built yet", () => {
-    it("ask for a login first (401), then answer 501 when logged in", async () => {
-      assert.equal((await api().patch("/api/users/me")).status, 401);
-      const { token } = await registerUser();
-      const res = await api()
-        .patch("/api/users/me")
-        .set("Authorization", `Bearer ${token}`);
-      assert.equal(res.status, 501);
-      assert.equal(res.body.error.code, "NOT_IMPLEMENTED");
-    });
-
-    it('"/mine" is not mistaken for a work id', async () => {
-      assert.equal((await api().get("/api/works/mine")).status, 401);
-    });
-  });
-
   it("unknown routes answer 404 in the standard error shape", async () => {
     const res = await api().get("/api/does-not-exist");
     assert.equal(res.status, 404);

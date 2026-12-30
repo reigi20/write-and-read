@@ -106,3 +106,13 @@ export interface PublicProfile{
   works: WorkCard[];
   following: boolean;
 }
+
+export interface Notification {
+  id: number;
+  type: 'new_chapter' | 'new_comment';
+  isRead: boolean;
+  createdAt: string;
+  actor: { username: string; displayName: string } | null; // who commented (only for new_comment)
+  work: { id: number; title: string };
+  chapter: { number: number; title: string };
+}

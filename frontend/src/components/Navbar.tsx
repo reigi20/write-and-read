@@ -1,6 +1,7 @@
 /** FILE: components/Navbar.tsx - top bar. Shows different links depending on whether `user` exists. */
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import NotificationBell from './NotificationBell';
 
 
 export default function Navbar() {
@@ -19,9 +20,11 @@ export default function Navbar() {
       <NavLink to="/" end className={link}>Browse</NavLink>
       {user && <NavLink to="/library" className={link}>My library</NavLink>}
       {user && <NavLink to="/dashboard" className={link}>Write</NavLink>}
+      
       <div className="ml-auto flex items-center gap-3">
         {user ? (
           <>
+           <NotificationBell />
           <Link to={`/u/${user.username}`} className="text-sm text-slate-700 hover:underline">@{user.username}</Link>
           <button className="btn-secondary" onClick={() => { logout(); navigate('/'); }}>Log out</button>
           </>

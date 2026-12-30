@@ -5,6 +5,8 @@ import * as chapters from "../repositories/chapter.repository.js";
 import * as comments from "../repositories/comment.repository.js";
 import { notFound } from "../utils/httpError.js";
 import type { Chapter, Comment } from "../types/domain.js";
+import * as notifications from '../repositories/notification.repository.js';
+import * as works from '../repositories/work.repository.js';
 
 /** Finds a published chapter. Drafts and missing chapters are a 404 for everybody. */
 async function findPublished(workId: number, number: number): Promise<Chapter> {
@@ -27,5 +29,11 @@ export async function add(
 ): Promise<Comment> {
   const chapter = await findPublished(workId, number);
   const id = await comments.create(chapter.id, userId, content);
-  return comments.findById(id);
+  // Tell the author of the work (not when they comment on their own chapter).
+  const info = await works.findVisibility(workId);
+  if (info && info.authorId !== userId) {
+    await notifications.createForComment(info.authorId, chapter.id, id);
+  }
+  return comments.findById(id); 
 }
+ 
