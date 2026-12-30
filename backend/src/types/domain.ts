@@ -116,3 +116,8 @@ export interface Notification {
   work: { id: number; title: string };
   chapter: { number: number; title: string };
 }
+
+export interface MyWork extends WorkCard {
+  draftChapterCount: number;
+  commentCount: number; // comments on all chapters of the work
+}

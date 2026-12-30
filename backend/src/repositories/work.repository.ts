@@ -36,6 +36,7 @@ interface WorkCardRow {
   follower_count: number;
   chapter_count: number;
   draft_chapter_count?: number;
+  comment_count?: number;
 }
 
 const toWorkCard = (r: WorkCardRow): WorkCard => ({
@@ -131,13 +132,14 @@ export async function findCard(id: number): Promise<WorkCard | null> {
 export async function listByAuthor(authorId: number): Promise<MyWork[]> {
   const { rows } = await query<WorkCardRow>(
     `SELECT ${CARD_COLUMNS},
-            (SELECT count(*) FROM chapters c WHERE c.work_id = w.id AND c.status = 'draft') AS draft_chapter_count
+            (SELECT count(*) FROM chapters c WHERE c.work_id = w.id AND c.status = 'draft') AS draft_chapter_count,
+            (SELECT count(*) FROM comments cm JOIN chapters c ON c.id = cm.chapter_id WHERE c.work_id = w.id) AS comment_count
      ${CARD_FROM}
      WHERE w.author_id = $1
      ORDER BY w.updated_at DESC, w.id DESC`,
     [authorId],
   );
-  return rows.map((r) => ({ ...toWorkCard(r), draftChapterCount: r.draft_chapter_count ?? 0 }));
+  return rows.map((r) => ({ ...toWorkCard(r), draftChapterCount: r.draft_chapter_count ?? 0, commentCount: r.comment_count ?? 0,}));
 }
 
 /** Who owns the work and whether anything is published (used for visibility rules). */
