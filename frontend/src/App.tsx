@@ -5,7 +5,6 @@
  */
 import { Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import PageStub from './components/PageStub';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -21,8 +20,9 @@ import CheckoutCancel from './pages/CheckoutCancel';
 import Library from './pages/Library';
 import Profile from './pages/Profile';
 import NotificationsPage from './pages/Notifications';  
+import NotFound from './pages/NotFound';
 
-// Route table = the navigation map (wireframe W00). Screens marked PageStub come in later phases.
+// Route table = the navigation map.
 export default function App() {
   return (
     <>
@@ -48,7 +48,7 @@ export default function App() {
             <Route path="/checkout/cancel" element={< CheckoutCancel />} />
           </Route>
           
-          <Route path="*" element={<PageStub title="Page not found" phase="never" />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </>

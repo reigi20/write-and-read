@@ -43,7 +43,7 @@ export default function Home() {
       <p className="mt-1 text-slate-500">Read free chapters, follow writers and unlock the rest chapter by chapter.</p>
 
       <form className="mt-6 flex flex-wrap gap-3" role="search" onSubmit={(e) => e.preventDefault()}>
-        <input className="input max-w-xs" type="search" placeholder="Search title or synopsis" aria-label="Search" value={q} onChange={reset(setQ)} />
+        <input className="input max-w-xs" type="search" placeholder="Search title or author" aria-label="Search" value={q} onChange={reset(setQ)} />
         <select className="input max-w-[12rem]" aria-label="Genre" value={genre} onChange={reset(setGenre)}>
           <option value="">All genres</option>
           {genres.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
