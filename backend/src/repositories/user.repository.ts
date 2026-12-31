@@ -6,6 +6,7 @@
 
 import { query } from "../db/pool.js";
 import type { User } from "../types/domain.js";
+import { buildSet } from "../utils/sql.js";
 
 /** A row of the users table, as PostgreSQL returns it (snake_case). */
 interface UserRow {
@@ -111,4 +112,27 @@ export async function followStatus(
   );
   const row = rows[0]!;
   return { followerCount: row.follower_count, following: row.following };
+}
+
+/** Columns a user may change about themselves. The map is the whitelist: nothing else can reach the SQL. */
+const EDITABLE_COLUMNS = {
+  displayName: "display_name",
+  bio: "bio",
+  avatarUrl: "avatar_url",
+};
+
+export async function updateProfile(
+  id: number,
+  changes: {
+    displayName?: string;
+    bio?: string | null;
+    avatarUrl?: string | null;
+  },
+): Promise<User | null> {
+  const { parts, values } = buildSet(changes, EDITABLE_COLUMNS);
+  const { rows } = await query<UserRow>(
+    `UPDATE users SET ${parts.join(", ")} WHERE id = $${values.length + 1} RETURNING *`,
+    [...values, id],
+  );
+  return rows[0] ? toUser(rows[0]) : null;
 }

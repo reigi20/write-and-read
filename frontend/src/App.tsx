@@ -21,6 +21,7 @@ import Library from './pages/Library';
 import Profile from './pages/Profile';
 import NotificationsPage from './pages/Notifications';  
 import NotFound from './pages/NotFound';
+import EditProfile from './pages/EditProfile';
 
 // Route table = the navigation map.
 export default function App() {
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/checkout/success" element={<CheckoutSuccess />} />
             <Route path="/checkout/cancel" element={< CheckoutCancel />} />
+            <Route path="/settings/profile" element={<EditProfile />} />
           </Route>
           
           <Route path="*" element={<NotFound />} />

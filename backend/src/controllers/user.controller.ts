@@ -2,7 +2,7 @@
 import type { Request, Response } from 'express';
 import { validated } from '../middleware/validate.js';
 import * as userService from '../services/user.service.js';
-
+import type { UpdateProfileInput } from '../validation/user.schemas.js';
 
 
 const userId = (req: Request) => req.user!.id;
@@ -18,4 +18,9 @@ export async function unfollow(req: Request, res: Response) {
 
 export async function profile(req: Request, res: Response) {
   res.json(await userService.getProfile(username(req), req.user?.id));
+}
+
+export async function updateMe(req: Request, res: Response) {
+  const user = await userService.updateMe(req.user!.id, validated<UpdateProfileInput>(req));
+  res.json({ user });
 }

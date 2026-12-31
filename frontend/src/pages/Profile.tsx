@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import type { PublicProfile } from "../api/types";
 import WorkCard from "../components/WorkCard";
+import { Link } from "react-router-dom";
 
 export default function ProfilePage() {
   const { username } = useParams();
@@ -91,6 +92,11 @@ export default function ProfilePage() {
                   </strong>{" "}
                   {works.length === 1 ? "work" : "works"}
                 </span>
+                {isOwnProfile &&(
+                  <span>
+                    <Link to="/settings/profile" className="btn-secondary">Edit profile</Link>
+                  </span>
+                )}         
                 <span>
                   Member since{" "}
                   {new Date(user.createdAt).toLocaleDateString()}

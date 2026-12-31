@@ -2,9 +2,17 @@
  * FILE: context/AuthContext.tsx - "who is logged in", available to every component through useAuth().
  * A context avoids passing `user` down through every component as a prop.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, tokenStore } from '../api/client';
-import type { AuthResponse, User } from '../api/types';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { api, tokenStore } from "../api/client";
+import type { AuthResponse, User } from "../api/types";
 
 export interface RegisterFields {
   username: string;
@@ -19,6 +27,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<User>;
   register: (fields: RegisterFields) => Promise<User>;
   logout: () => void;
+  setUser: (user: User) => void;
 }
 
 // null until the Provider exists: lets useAuth() detect that it was used outside <AuthProvider>.
@@ -33,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!tokenStore.get()) return;
     api
-      .get<{ user: User }>('/auth/me')
+      .get<{ user: User }>("/auth/me")
       .then((data) => setUser(data.user))
       // An expired or wrong token is simply removed: the user ends up logged out.
       .catch(() => tokenStore.clear())
@@ -48,11 +57,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    (email: string, password: string) => api.post<AuthResponse>('/auth/login', { email, password }).then(finish),
+    (email: string, password: string) =>
+      api.post<AuthResponse>("/auth/login", { email, password }).then(finish),
     [finish],
   );
   const register = useCallback(
-    (fields: RegisterFields) => api.post<AuthResponse>('/auth/register', fields).then(finish),
+    (fields: RegisterFields) =>
+      api.post<AuthResponse>("/auth/register", fields).then(finish),
     [finish],
   );
   // Logout is local: the JWT is stateless, so there is nothing to tell the server; we just forget the token.
@@ -63,13 +74,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // useCallback / useMemo keep the same function and object between renders, so components
   // that use the context don't re-render without a reason.
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, setUser }),
+    [user, loading, login, register, logout],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 // Custom hook: components call useAuth() instead of useContext(AuthContext), and get a clear error if misused.
 export const useAuth = (): AuthContextValue => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
 };
