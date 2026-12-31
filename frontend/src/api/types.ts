@@ -30,7 +30,7 @@ export interface WorkCard {
   status: string;
   createdAt: string;
   genre: Genre;
-  author: { id: number; username: string; displayName: string };
+  author: { id: number; username: string; displayName: string; avatarUrl: string | null  };
   tags: string[];
   likeCount: number;
   authorFollowerCount: number;
@@ -105,7 +105,7 @@ export interface Comment {
   id: number;
   content: string;
   createdAt: string; // the API sends a date as text
-  author: { id: number; username: string; displayName: string };
+  author: { id: number; username: string; displayName: string; avatarUrl: string | null; };
 }
 
 export interface PublicProfile {

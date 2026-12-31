@@ -10,19 +10,20 @@ interface CommentRow {
   user_id: number;
   username: string;
   display_name: string;
+    author_avatar_url: string | null;
 }
 
 const toComment = (r: CommentRow): Comment => ({
   id: r.id,
   content: r.content,
   createdAt: r.created_at,
-  author: { id: r.user_id, username: r.username, displayName: r.display_name },
+  author: { id: r.user_id, username: r.username, displayName: r.display_name, avatarUrl: r.author_avatar_url},
 });
 
 export async function listByChapter(chapterId: number): Promise<Comment[]> {
   const { rows } = await query<CommentRow>(
     `SELECT c.id, c.content, c.created_at,
-        u.id AS user_id, u.username, u.display_name
+        u.id AS user_id, u.username, u.display_name, u.avatar_url AS author_avatar_url
     FROM comments c
     JOIN users u ON u.id = c.user_id
     WHERE c.chapter_id = $1 
@@ -48,7 +49,7 @@ export async function create(
 export async function findById(id: number): Promise<Comment> {
   const { rows } = await query<CommentRow>(
     `SELECT c.id, c.content, c.created_at,
-       u.id AS user_id, u.username, u.display_name
+       u.id AS user_id, u.username, u.display_name, u.avatar_url AS author_avatar_url
     FROM comments c
     JOIN users u ON u.id = c.user_id
     WHERE c.id = $1`,

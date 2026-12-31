@@ -26,7 +26,7 @@ export interface WorkCard {
   status: string;
   createdAt: Date;
   genre: Genre;
-  author: { id: number; username: string; displayName: string };
+  author: { id: number; username: string; displayName: string, avatarUrl: string | null};
   tags: string[];
   likeCount: number;
   authorFollowerCount: number;
@@ -98,7 +98,7 @@ export interface Comment {
   id: number;
   content: string;
   createdAt: Date;
-  author: { id: number; username: string; displayName: string };
+  author: { id: number; username: string; displayName: string; avatarUrl: string | null };
 }
 
 export interface PublicProfile{

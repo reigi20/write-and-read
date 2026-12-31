@@ -6,6 +6,7 @@ import { api } from "../api/client";
 import type { WorkDetail as WorkDetailData } from "../api/types";
 import { formatPrice } from "../utils/format";
 import { useAuth } from "../context/AuthContext";
+import Avatar from "../components/Avatar";
 
 export default function WorkDetail() {
   const { workId } = useParams();
@@ -81,9 +82,11 @@ export default function WorkDetail() {
 
         {/* AUTHOR CARD */}
         <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-4">
-          <div className="h-12 w-12 shrink-0 rounded-full bg-slate-200">
-            {/* FOR AUTHOR AVATAR */}
-          </div>
+          <Avatar
+            name={work.author.displayName}
+            url={work.author.avatarUrl}
+            size="md"
+          />
           <div className="min-w-0">
             <Link
               to={`/u/${work.author.username}`}
@@ -134,14 +137,12 @@ export default function WorkDetail() {
               </li>
             ))}
           </ul>
-
-          {/* Metrics not implemented yet */}
           <p className="flex items-center gap-2 text-sm text-slate-500">
             <span>♥ {work.likeCount} likes</span>
             <span className="text-slate-300">|</span>
             <span>{work.chapterCount} chapters</span>
             <span className="text-slate-300">|</span>
-            <span>{work.status}</span> {/* Ongoing o Published */}
+            <span>{work.status}</span> {/* Ongoing or Published */}
           </p>
 
           {/*  (Like / Follow) */}

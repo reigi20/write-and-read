@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { Comment } from "../api/types";
 import { useAuth } from "../context/AuthContext";
+import Avatar from "./Avatar";
 
 export default function Comments({
   workId,
@@ -102,24 +103,24 @@ export default function Comments({
       {comments.isSuccess && (
         <ul className="space-y-4">
           {comments.data.items.map((c) => (
-            <li
-              key={c.id}
-              className="rounded-lg border border-slate-200 bg-white p-4"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <Link
-                  to={`/u/${c.author.username}`}
-                  className="font-medium text-slate-900 hover:underline"
-                >
-                  {c.author.displayName}
-                </Link>
-                <span className="text-xs text-slate-500">
-                  {new Date(c.createdAt).toLocaleDateString()}
-                </span>
+            <li key={c.id} className="flex gap-3">
+              <Avatar name={c.author.displayName} url={c.author.avatarUrl} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm">
+                  <Link
+                    to={`/u/${c.author.username}`}
+                    className="font-semibold text-slate-900 hover:underline"
+                  >
+                    {c.author.displayName}
+                  </Link>
+                  <span className="ml-2 text-xs text-slate-500">
+                    {new Date(c.createdAt).toLocaleString()}
+                  </span>
+                </p>
+                <p className="whitespace-pre-wrap break-words text-slate-700">
+                  {c.content}
+                </p>
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-slate-700">
-                {c.content}
-              </p>
             </li>
           ))}
         </ul>

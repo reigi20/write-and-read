@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import type { PublicProfile } from "../api/types";
 import WorkCard from "../components/WorkCard";
 import { Link } from "react-router-dom";
+import Avatar from "../components/Avatar";
 
 export default function ProfilePage() {
   const { username } = useParams();
@@ -52,18 +53,8 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           {/* Left: avatar + info */}
           <div className="flex flex-1 items-start gap-5">
-            {/* Avatar: the picture if there is one, otherwise the initial */}
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-400 bg-slate-200 text-2xl font-semibold text-slate-600">
-              {user.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={user.displayName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span>{user.displayName[0]?.toUpperCase()}</span>
-              )}
-            </div>
+            {/* Avatar: the picture if there is one (and it loads), otherwise the initial */}
+            <Avatar name={user.displayName} url={user.avatarUrl} size="lg" />
 
             {/* Details */}
             <div className="min-w-0 flex-1">
@@ -92,40 +83,40 @@ export default function ProfilePage() {
                   </strong>{" "}
                   {works.length === 1 ? "work" : "works"}
                 </span>
-                {isOwnProfile &&(
-                  <span>
-                    <Link to="/settings/profile" className="btn-secondary">Edit profile</Link>
-                  </span>
-                )}         
                 <span>
-                  Member since{" "}
-                  {new Date(user.createdAt).toLocaleDateString()}
+                  Member since {new Date(user.createdAt).toLocaleDateString()}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right: follow button (never on your own profile) */}
-          {!isOwnProfile && (
-            <div className="flex shrink-0 flex-col items-end gap-2">
-              <button
-                type="button"
-                disabled={toggleFollow.isPending}
-                onClick={() => {
-                  if (!me) return navigate("/login");
-                  toggleFollow.mutate(following);
-                }}
-                className="rounded-md bg-slate-200 px-5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-300 disabled:opacity-50"
-              >
-                {following ? "Following" : "Follow"}
-              </button>
-              {toggleFollow.isError && (
-                <p role="alert" className="text-sm text-red-600">
-                  {toggleFollow.error.message}
-                </p>
-              )}
-            </div>
-          )}
+          {/* Right: edit button on your own profile, follow button on anybody else's */}
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {isOwnProfile ? (
+              <Link to="/settings/profile" className="btn-secondary">
+                Edit profile
+              </Link>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={toggleFollow.isPending}
+                  onClick={() => {
+                    if (!me) return navigate("/login");
+                    toggleFollow.mutate(following);
+                  }}
+                  className="rounded-md bg-slate-200 px-5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-300 disabled:opacity-50"
+                >
+                  {following ? "Following" : "Follow"}
+                </button>
+                {toggleFollow.isError && (
+                  <p role="alert" className="text-sm text-red-600">
+                    {toggleFollow.error.message}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </section>
 

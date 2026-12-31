@@ -31,6 +31,7 @@ interface WorkCardRow {
   author_id: number;
   username: string;
   display_name: string;
+  author_avatar_url: string | null;
   tags: string[];
   like_count: number;
   follower_count: number;
@@ -47,7 +48,7 @@ const toWorkCard = (r: WorkCardRow): WorkCard => ({
   status: r.status,
   createdAt: r.created_at,
   genre: { id: r.genre_id, name: r.genre_name },
-  author: { id: r.author_id, username: r.username, displayName: r.display_name },
+  author: { id: r.author_id, username: r.username, displayName: r.display_name, avatarUrl: r.author_avatar_url },
   tags: r.tags,
   likeCount: r.like_count,
   authorFollowerCount: r.follower_count,
@@ -57,7 +58,7 @@ const toWorkCard = (r: WorkCardRow): WorkCard => ({
 // The columns and joins every work card needs (chapterCount counts PUBLISHED chapters only).
 const CARD_COLUMNS = `w.id, w.title, w.synopsis, w.cover_url, w.status, w.created_at,
   g.id AS genre_id, g.name AS genre_name,
-  u.id AS author_id, u.username, u.display_name,
+  u.id AS author_id, u.username, u.display_name, u.avatar_url AS author_avatar_url,
   COALESCE((SELECT json_agg(t.name ORDER BY t.name)
             FROM work_tags wt JOIN tags t ON t.id = wt.tag_id
             WHERE wt.work_id = w.id), '[]'::json) AS tags,
