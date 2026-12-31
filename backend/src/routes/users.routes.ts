@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
-import { notImplemented } from '../utils/httpError.js';
 import * as controller from '../controllers/user.controller.js';
 import { validate } from '../middleware/validate.js';
 import { userParamsSchema, updateProfileSchema } from '../validation/user.schemas.js';

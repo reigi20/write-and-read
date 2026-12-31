@@ -6,7 +6,6 @@ import { Router } from 'express';
 import { query } from '../db/pool.js';
 import authRoutes from './auth.routes.js';
 import genresRoutes from './genres.routes.js';
-import libraryRoutes from './library.routes.js';
 import notificationsRoutes from './notifications.routes.js';
 import paymentsRoutes from './payments.routes.js';
 import usersRoutes from './users.routes.js';
@@ -30,6 +29,5 @@ router.use('/works', worksRoutes);
 router.use('/users', usersRoutes);
 router.use('/payments', paymentsRoutes);
 router.use('/notifications', notificationsRoutes);
-router.use('/library', libraryRoutes);
 
 export default router;

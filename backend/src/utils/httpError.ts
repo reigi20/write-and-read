@@ -24,9 +24,3 @@ export const unauthorized = (message = 'Authentication required') => new HttpErr
 export const forbidden = (message = 'You are not allowed to do this') => new HttpError(403, 'FORBIDDEN', message);
 export const notFound = (message = 'Not found') => new HttpError(404, 'NOT_FOUND', message);
 export const conflict = (message: string, details?: unknown) => new HttpError(409, 'CONFLICT', message, details);
-
-/** Route handler for endpoints that are part of the API contract but not built yet. */
-export const notImplemented =
-  (plannedFor: string): RequestHandler =>
-  (_req, _res, next) =>
-    next(new HttpError(501, 'NOT_IMPLEMENTED', `Not implemented yet (planned for ${plannedFor})`));

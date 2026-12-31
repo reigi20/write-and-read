@@ -49,7 +49,7 @@ Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN
 | ✅ | `PATCH /:number` | ✔ author | Any of `title, content, isPaid, priceCents`. Switching to free clears the price |
 | ✅ | `POST /:number/publish` | ✔ author | Draft → published, sets `publishedAt`. Repeating it changes nothing |
 | ✅ | `DELETE /:number` | ✔ author | 204. **409 if the chapter has been purchased**. Numbers are never reused |
-| 🚧 P7 | `GET/POST /:number/comments` | optional / ✔ | |
+| ✅ | `GET/POST /:number/comments` | optional / ✔ | |
 
 **Price rule:** a free chapter has no price; a paid chapter has `priceCents` between 99 (0.99 EUR) and 50000.
 
@@ -64,15 +64,15 @@ Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN
 
 ## Payments (Stripe test mode)
 | | Method & path | Auth | Notes |
+"The reader's library is served by GET /payments/purchases."
 |---|---|---|---|
-| 🚧 P6 | `POST /payments/checkout` | ✔ | `{workId, chapterNumber}` → `{url}` (Stripe Checkout) |
-| 🚧 P6 | `GET /payments/purchases` | ✔ | Purchase history |
-| 🚧 P6 | `POST /payments/webhook` | Stripe signature | Source of truth; idempotent by `stripe_session_id`. Mounted with a raw body, outside `express.json()` |
+| ✅  | `POST /payments/checkout` | ✔ | `{workId, chapterNumber}` → `{url}` (Stripe Checkout) |
+| ✅  | `GET /payments/purchases` | ✔ | Purchase history |
+| ✅  | `POST /payments/webhook` | Stripe signature | Source of truth; idempotent by `stripe_session_id`. Mounted with a raw body, outside `express.json()` |
 
 ## Social
 | | Method & path | Auth |
 |---|---|---|
-| 🚧 P7 | `PATCH /users/me`, `GET /users/:username` | ✔ / – |
-| 🚧 P7 | `PUT/DELETE /users/:username/follow` | ✔ |
-| 🚧 P7 | `GET /notifications`, `POST /notifications/read-all`, `POST /notifications/:id/read` | ✔ |
-| 🚧 P8 | `GET /library` | ✔ |
+| ✅  | `PATCH /users/me`, `GET /users/:username` | ✔ / – |
+| ✅  | `PUT/DELETE /users/:username/follow` | ✔ |
+| ✅  | `GET /notifications`, `POST /notifications/read-all`, `POST /notifications/:id/read` | ✔ |
