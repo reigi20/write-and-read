@@ -44,6 +44,7 @@ export async function create(authorId: number, input: CreateWorkInput): Promise<
 }
 
 export const listMine = (authorId: number): Promise<MyWork[]> => works.listByAuthor(authorId);
+export const listFromFollowed = (userId: number): Promise<WorkCard[]> => works.listFromFollowed(userId);
 
 /**
  * One work with its chapter list. Visitors only see published chapters, and a work with nothing

@@ -21,6 +21,10 @@ export async function mine(req: Request, res: Response) {
   res.json({ items: await workService.listMine(userId(req)) });
 }
 
+export async function following(req: Request, res: Response) {
+  res.json({ items: await workService.listFromFollowed(userId(req)) });
+}
+
 export async function detail(req: Request, res: Response) {
   res.json(await workService.getDetail(workId(req), req.user?.id));
 }

@@ -24,8 +24,10 @@ export default function ProfilePage() {
       following
         ? api.delete(`/users/${username}/follow`)
         : api.put(`/users/${username}/follow`),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["profile", username] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", username] });
+      queryClient.invalidateQueries({ queryKey: ["works", "following"] });
+    },
   });
 
   if (profile.isPending) {

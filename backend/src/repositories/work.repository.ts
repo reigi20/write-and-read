@@ -2,20 +2,24 @@
  * FILE: repositories/work.repository.ts - SQL for works, their tags and the "work card" shown in lists.
  * Every user-supplied value travels as a query parameter ($1, $2...), never glued into the SQL text.
  */
-import { query, withTransaction } from '../db/pool.js';
-import type { MyWork, WorkCard, WorkSort } from '../types/domain.js';
-import { buildSet } from '../utils/sql.js';
-import type { CreateWorkInput, ListWorksQuery, UpdateWorkInput } from '../validation/work.schemas.js';
-import type pg from 'pg';
+import { query, withTransaction } from "../db/pool.js";
+import type { MyWork, WorkCard, WorkSort } from "../types/domain.js";
+import { buildSet } from "../utils/sql.js";
+import type {
+  CreateWorkInput,
+  ListWorksQuery,
+  UpdateWorkInput,
+} from "../validation/work.schemas.js";
+import type pg from "pg";
 
 // In LIKE searches, % and _ are wildcards. Escaping them makes a search for "50%" mean exactly that.
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 
 // The sort column comes from this fixed map, never from the request text, so it is safe to put in the SQL.
 const ORDER_BY: Record<WorkSort, string> = {
-  likes: 'like_count DESC, w.id DESC',
-  followers: 'follower_count DESC, w.id DESC',
-  recent: 'w.created_at DESC, w.id DESC',
+  likes: "like_count DESC, w.id DESC",
+  followers: "follower_count DESC, w.id DESC",
+  recent: "w.created_at DESC, w.id DESC",
 };
 
 /** One row of a "work card" query (snake_case, counts already converted to numbers). */
@@ -48,7 +52,12 @@ const toWorkCard = (r: WorkCardRow): WorkCard => ({
   status: r.status,
   createdAt: r.created_at,
   genre: { id: r.genre_id, name: r.genre_name },
-  author: { id: r.author_id, username: r.username, displayName: r.display_name, avatarUrl: r.author_avatar_url },
+  author: {
+    id: r.author_id,
+    username: r.username,
+    displayName: r.display_name,
+    avatarUrl: r.author_avatar_url,
+  },
   tags: r.tags,
   likeCount: r.like_count,
   authorFollowerCount: r.follower_count,
@@ -81,15 +90,17 @@ export async function listPublic({
   page,
   limit,
 }: ListWorksQuery): Promise<{ items: WorkCard[]; total: number }> {
-// `param(x)` stores the value and returns its placeholder ("$1", "$2"...), so conditions can be
-// added one by one while the values always travel separately from the SQL text.
+  // `param(x)` stores the value and returns its placeholder ("$1", "$2"...), so conditions can be
+  // added one by one while the values always travel separately from the SQL text.
   const params: unknown[] = [];
   const param = (value: unknown) => {
     params.push(value);
     return `$${params.length}`;
   };
 
-  const where: string[] = [`EXISTS (SELECT 1 FROM chapters c WHERE c.work_id = w.id AND c.status = 'published')`];
+  const where: string[] = [
+    `EXISTS (SELECT 1 FROM chapters c WHERE c.work_id = w.id AND c.status = 'published')`,
+  ];
   if (genre) where.push(`w.genre_id = ${param(genre)}`);
   if (tag) {
     where.push(`EXISTS (
@@ -98,9 +109,11 @@ export async function listPublic({
   }
   if (q) {
     const pattern = param(`%${escapeLike(q)}%`);
-    where.push(`(w.title ILIKE ${pattern} OR u.username ILIKE ${pattern} OR u.display_name ILIKE ${pattern})`);
+    where.push(
+      `(w.title ILIKE ${pattern} OR u.username ILIKE ${pattern} OR u.display_name ILIKE ${pattern})`,
+    );
   }
-  const whereSql = where.join(' AND ');
+  const whereSql = where.join(" AND ");
 
   // The count query uses the same filters but must NOT receive LIMIT/OFFSET, so keep a copy first.
   const filterParams = [...params];
@@ -117,15 +130,24 @@ export async function listPublic({
        LIMIT ${limitParam} OFFSET ${offsetParam}`,
       params,
     ),
-    query<{ total: number }>(`SELECT count(*) AS total ${CARD_FROM} WHERE ${whereSql}`, filterParams),
+    query<{ total: number }>(
+      `SELECT count(*) AS total ${CARD_FROM} WHERE ${whereSql}`,
+      filterParams,
+    ),
   ]);
 
-  return { items: itemsResult.rows.map(toWorkCard), total: totalResult.rows[0]!.total };
+  return {
+    items: itemsResult.rows.map(toWorkCard),
+    total: totalResult.rows[0]!.total,
+  };
 }
 
 /** One work, whatever its state (the service decides who may see it). */
 export async function findCard(id: number): Promise<WorkCard | null> {
-  const { rows } = await query<WorkCardRow>(`SELECT ${CARD_COLUMNS} ${CARD_FROM} WHERE w.id = $1`, [id]);
+  const { rows } = await query<WorkCardRow>(
+    `SELECT ${CARD_COLUMNS} ${CARD_FROM} WHERE w.id = $1`,
+    [id],
+  );
   return rows[0] ? toWorkCard(rows[0]) : null;
 }
 
@@ -140,11 +162,17 @@ export async function listByAuthor(authorId: number): Promise<MyWork[]> {
      ORDER BY w.updated_at DESC, w.id DESC`,
     [authorId],
   );
-  return rows.map((r) => ({ ...toWorkCard(r), draftChapterCount: r.draft_chapter_count ?? 0, commentCount: r.comment_count ?? 0,}));
+  return rows.map((r) => ({
+    ...toWorkCard(r),
+    draftChapterCount: r.draft_chapter_count ?? 0,
+    commentCount: r.comment_count ?? 0,
+  }));
 }
 
 /** Who owns the work and whether anything is published (used for visibility rules). */
-export async function findVisibility(id: number): Promise<{ authorId: number; hasPublishedChapter: boolean } | null> {
+export async function findVisibility(
+  id: number,
+): Promise<{ authorId: number; hasPublishedChapter: boolean } | null> {
   const { rows } = await query<{ author_id: number; has_published: boolean }>(
     `SELECT w.author_id,
             EXISTS (SELECT 1 FROM chapters c WHERE c.work_id = w.id AND c.status = 'published') AS has_published
@@ -152,12 +180,18 @@ export async function findVisibility(id: number): Promise<{ authorId: number; ha
     [id],
   );
   const row = rows[0];
-  return row ? { authorId: row.author_id, hasPublishedChapter: row.has_published } : null;
+  return row
+    ? { authorId: row.author_id, hasPublishedChapter: row.has_published }
+    : null;
 }
 
 /** Replaces the tags of a work. Runs inside the caller's transaction. */
-async function setTags(client: pg.PoolClient, workId: number, tagNames: string[]): Promise<void> {
-  await client.query('DELETE FROM work_tags WHERE work_id = $1', [workId]);
+async function setTags(
+  client: pg.PoolClient,
+  workId: number,
+  tagNames: string[],
+): Promise<void> {
+  await client.query("DELETE FROM work_tags WHERE work_id = $1", [workId]);
   if (tagNames.length === 0) return;
   const { rows } = await client.query<{ id: number }>(
     `INSERT INTO tags (name) SELECT unnest($1::text[])
@@ -165,19 +199,28 @@ async function setTags(client: pg.PoolClient, workId: number, tagNames: string[]
      RETURNING id`,
     [tagNames],
   );
-  await client.query('INSERT INTO work_tags (work_id, tag_id) SELECT $1, unnest($2::int[])', [
-    workId,
-    rows.map((r) => r.id),
-  ]);
+  await client.query(
+    "INSERT INTO work_tags (work_id, tag_id) SELECT $1, unnest($2::int[])",
+    [workId, rows.map((r) => r.id)],
+  );
 }
 
-export async function create(authorId: number, input: CreateWorkInput): Promise<number> {
+export async function create(
+  authorId: number,
+  input: CreateWorkInput,
+): Promise<number> {
   // Work and tags are saved in ONE transaction: if the tags fail, the work is not left half-created.
   return withTransaction(async (client) => {
     const { rows } = await client.query<{ id: number }>(
       `INSERT INTO works (author_id, genre_id, title, synopsis, cover_url)
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [authorId, input.genreId, input.title, input.synopsis ?? null, input.coverUrl ?? null],
+      [
+        authorId,
+        input.genreId,
+        input.title,
+        input.synopsis ?? null,
+        input.coverUrl ?? null,
+      ],
     );
     const id = rows[0]!.id;
     await setTags(client, id, input.tags);
@@ -186,30 +229,36 @@ export async function create(authorId: number, input: CreateWorkInput): Promise<
 }
 
 const UPDATABLE_COLUMNS = {
-  title: 'title',
-  genreId: 'genre_id',
-  synopsis: 'synopsis',
-  coverUrl: 'cover_url',
-  status: 'status',
+  title: "title",
+  genreId: "genre_id",
+  synopsis: "synopsis",
+  coverUrl: "cover_url",
+  status: "status",
 };
 
-export async function update(id: number, changes: UpdateWorkInput): Promise<void> {
+export async function update(
+  id: number,
+  changes: UpdateWorkInput,
+): Promise<void> {
   await withTransaction(async (client) => {
     const { parts, values } = buildSet(changes, UPDATABLE_COLUMNS);
-    await client.query(`UPDATE works SET ${[...parts, 'updated_at = now()'].join(', ')} WHERE id = $${values.length + 1}`, [
-      ...values,
-      id,
-    ]);
+    await client.query(
+      `UPDATE works SET ${[...parts, "updated_at = now()"].join(", ")} WHERE id = $${values.length + 1}`,
+      [...values, id],
+    );
     if (changes.tags !== undefined) await setTags(client, id, changes.tags);
   });
 }
 
 /** Deletes the work; its chapters, tags and likes go with it (ON DELETE CASCADE). */
 export async function remove(id: number): Promise<void> {
-  await query('DELETE FROM works WHERE id = $1', [id]);
+  await query("DELETE FROM works WHERE id = $1", [id]);
 }
 
-export async function likeStatus(userId: number, workId: number): Promise<{ likeCount: number; liked: boolean }> {
+export async function likeStatus(
+  userId: number,
+  workId: number,
+): Promise<{ likeCount: number; liked: boolean }> {
   const { rows } = await query<{ like_count: number; liked: boolean }>(
     `SELECT count(*)::int                       AS like_count,
     COALESCE(bool_or(user_id = $1), false) AS liked
@@ -221,22 +270,26 @@ export async function likeStatus(userId: number, workId: number): Promise<{ like
   return { likeCount: row.like_count, liked: row.liked };
 }
 
-export async function addLike(userId:number, workId: number): Promise<void> {
-  await query (
+export async function addLike(userId: number, workId: number): Promise<void> {
+  await query(
     `INSERT INTO work_likes (user_id, work_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
     [userId, workId],
   );
-  
 }
 
-export async function removeLike(userId:number, workId: number): Promise<void> {
-  await query (
-    `DELETE FROM work_likes WHERE user_id = $1 AND work_id = $2`,
-    [userId, workId],
-  );
+export async function removeLike(
+  userId: number,
+  workId: number,
+): Promise<void> {
+  await query(`DELETE FROM work_likes WHERE user_id = $1 AND work_id = $2`, [
+    userId,
+    workId,
+  ]);
 }
 
-export async function listPublicByAuthor(authorId:number): Promise<WorkCard[]> {
+export async function listPublicByAuthor(
+  authorId: number,
+): Promise<WorkCard[]> {
   const { rows } = await query<WorkCardRow>(
     `SELECT ${CARD_COLUMNS}
      ${CARD_FROM}
@@ -248,3 +301,18 @@ export async function listPublicByAuthor(authorId:number): Promise<WorkCard[]> {
   return rows.map(toWorkCard);
 }
 
+export async function listFromFollowed(
+  userId: number,
+  limit = 12,
+): Promise<WorkCard[]> {
+  const { rows } = await query<WorkCardRow>(
+    `SELECT ${CARD_COLUMNS}
+     ${CARD_FROM}
+     WHERE w.author_id IN (SELECT followed_id FROM follows WHERE follower_id = $1)
+       AND EXISTS (SELECT 1 FROM chapters c WHERE c.work_id = w.id AND c.status = 'published')
+     ORDER BY w.created_at DESC
+     LIMIT $2`,
+    [userId, limit],
+  );
+  return rows.map(toWorkCard);
+}

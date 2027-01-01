@@ -20,6 +20,7 @@ router.get('/', validate(listWorksQuerySchema, 'query'), controller.list);
 // ---- Writer area ---------------------------------------------------------------------------
 // "/mine" must be declared before "/:id" or Express would treat "mine" as an id.
 router.get('/mine', authenticate, controller.mine);
+router.get('/following', authenticate, controller.following);
 router.post('/', authenticate, validate(createWorkSchema), controller.create);
 
 // ---- Single work -----------------------------------------------------------------------------

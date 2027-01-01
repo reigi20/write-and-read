@@ -5,13 +5,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { PurchaseItem } from "../api/types";
+import type { PurchaseItem, WorkCard as WorkCardData } from "../api/types";
 import { formatPrice } from "../utils/format";
+import WorkCard from "../components/WorkCard";
 
 export default function Library() {
-  const { data: purchases, isPending, isError, error } = useQuery({
+  const {
+    data: purchases,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ["purchases"],
     queryFn: () => api.get<{ items: PurchaseItem[] }>(`/payments/purchases`),
+  });
+
+  const { data: following } = useQuery({
+    queryKey: ["works", "following"],
+    queryFn: () => api.get<{ items: WorkCardData[] }>(`/works/following`),
   });
 
   if (isPending) return <p className="text-slate-500">Loading Library...</p>;
@@ -29,7 +40,18 @@ export default function Library() {
         <h2 className="font-serif text-2xl font-bold text-slate-900">
           Works from authors you follow
         </h2>
-        <p className="mt-4 text-sm text-slate-500">No works from followed authors yet. Not implemented yet</p>
+        {!following?.items.length ? (
+          <p className="mt-4 text-sm text-slate-500">
+            No works from followed authors yet. Follow a writer to see their
+            stories here.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {following.items.map((w) => (
+              <WorkCard key={w.id} work={w} />
+            ))}
+          </div>
+        )}
       </section>
       {/*  CHAPTERS YOU BOUGHT */}
       <section>
@@ -37,11 +59,12 @@ export default function Library() {
           <h2 className="font-serif text-2xl font-bold text-slate-900">
             Chapters you bought
           </h2>
-          
         </div>
 
         {!purchases?.items.length ? (
-          <p className="text-sm text-slate-500">You haven't bought any chapters yet.</p>
+          <p className="text-sm text-slate-500">
+            You haven't bought any chapters yet.
+          </p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
             <table className="w-full text-left text-sm">
@@ -61,9 +84,14 @@ export default function Library() {
                     </td>
                     <td className="px-6 py-4 text-slate-500">
                       {/* Formatting date */}
-                      {new Date(purchase.purchasedAt).toLocaleDateString('en-GB', {
-                        day: 'numeric', month: 'short', year: 'numeric'
-                      })}
+                      {new Date(purchase.purchasedAt).toLocaleDateString(
+                        "en-GB",
+                        {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        },
+                      )}
                     </td>
                     <td className="px-6 py-4 text-slate-900">
                       {formatPrice(purchase.amountCents)}
