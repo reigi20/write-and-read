@@ -12,14 +12,18 @@ Final degree project (TFG) - Development of Web Applications. Ronny Medina.
 
 The free Render backend sleeps after 15 minutes without traffic, so the **first request can take about a minute**. Wait and reload.
 The free Render database expires 30 days after creation (around 10 January 2027); it will be moved before the final delivery.
+The free Render database was recreated on 1 January 2027 and expires 30 days later (around 31 January 2027).
 
-Demo accounts (password `password123` for all):
+Demo accounts (password `password123` for all of them):
 
 | Account | Role |
 |---|---|
-| `ana@example.com` | writer - Reader |
-| `marco@example.com` | writer - Reader |
-| `lucia@example.com` | reader - Reader |
+| `lucia@example.com` | reader (follows three writers, no avatar) |
+| `ana@example.com` | writer (free works, comments from other users) |
+| `liam@example.com` | writer (paid chapters, notifications) |
+| `clara@example.com`, `noah@example.com`, `mateo@example.com`, `lucas@example.com`, `ethan@example.com`, `elena@example.com`, `maya@example.com`, `sofia@example.com` | writers |
+
+The seed creates 11 users, 18 works (Fantasy and Science fiction) with covers and avatars, 15 comments, follows, likes, and notifications. Chapters 1–2 of each work are free, chapter 3 is paid (0.99 EUR) on some works, and chapter 4 is a draft.
 
 To try a payment on the live site: log in as `lucia@example.com`, open a locked (paid) chapter, press **Unlock chapter** and pay with the
 Stripe **test** card `4242 4242 4242 4242`, any future date and any CVC. No real money is involved.
@@ -33,11 +37,16 @@ Stripe **test** card `4242 4242 4242 4242`, any future date and any CVC. No real
 - **Payments:** Stripe Checkout in test mode; the purchase is marked as paid only by the signed webhook (idempotent)
 - **Reader:** work page, chapter reader, library of purchased chapters
 - **Writer dashboard** and work management page
-- Tests: 72 backend tests (real Postgres) + 3 frontend tests, run by GitHub Actions on every push and pull request
+- **Social features:** likes, follows, comments on chapters, public writer profiles with editing (display name, bio, avatar), and in-app notifications (new chapter from an author you follow, new comment on your work)
+- **Library:** chapters you bought and works from authors you follow
+- Tests: 126 backend integration tests (real PostgreSQL, signed Stripe webhooks, one end-to-end journey: publish → buy → read) + 15 frontend tests, run by GitHub Actions on every push and pull request
 
-## Not done yet (planned)
-Follows, likes, comments, notifications and the user profile page. Their endpoints are in `docs/api-contract.md` and answer
-`501 Not Implemented`. The editor toolbar buttons (bold, italic, heading, link) are visual only.
+## Known limitations and future work
+- Notifications are fetched every 60 seconds (no real-time push) and cover two events only; likes and follows do not notify.
+- Comments cannot be edited or deleted yet.
+- Few frontend tests; the end-to-end test runs at API level (no browser).
+- The login token is stored in `localStorage`; httpOnly cookies with refresh tokens would be safer.
+- Future: email verification, password reset, WebSockets, full-text search.
 
 ## Run it - option A: Docker (everything at once)
 ```bash
@@ -123,6 +132,8 @@ In Stripe (test mode) a webhook destination points to `https://write-and-read-ap
 `checkout.session.completed` and `checkout.session.expired`; its signing secret goes in `STRIPE_WEBHOOK_SECRET`.
 
 Never commit real keys: `.env` is ignored by git and `.env.example` only contains fake values.
+
+To reset the online demo data: empty the tables with `TRUNCATE` (see the seed header) and run `npm run db:seed` from your laptop with `DATABASE_URL` pointing to the online database.
 
 ## Testing payments locally (optional)
 

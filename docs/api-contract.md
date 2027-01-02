@@ -1,4 +1,4 @@
-# Write & Read - API contract (v0.2)
+# Write & Read - API contract (v1.0)
 
 Base path `/api`. JSON in and out. Authenticated endpoints need `Authorization: Bearer <jwt>`.
 Money is always an integer in **cents** (EUR). Errors always have this shape:
@@ -10,7 +10,7 @@ Money is always an integer in **cents** (EUR). Errors always have this shape:
 Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409,
 `PAYLOAD_TOO_LARGE` 413, `RATE_LIMITED` 429, `NOT_IMPLEMENTED` 501, `INTERNAL_ERROR` 500.
 
-**Status:** ✅ working · 🚧 contract fixed, returns 501 until the phase shown.
+**Status:** ✅ working · 
 
 ## System
 | | Method & path | Auth | Notes |
@@ -30,7 +30,7 @@ Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN
 | ✅ | `GET /genres` | – | `{items:[{id,name}]}` |
 | ✅ | `GET /works?genre=&tag=&q=&sort=likes\|followers\|recent&page=&limit=` | – | Paginated `{items,page,limit,total,totalPages}`. Only works with ≥1 published chapter are listed |
 | ✅ | `GET /works/:id` | optional | `{work, chapters}`. Visitors see published chapters only (no text); a work with nothing published is 404 for everyone except its author |
-| 🚧 P7 | `PUT/DELETE /works/:id/like` | ✔ | Idempotent |
+| ✅  | `PUT/DELETE /works/:id/like` | ✔ | Idempotent |
 
 ## Writer area (works)
 | | Method & path | Auth | Notes |
@@ -39,6 +39,7 @@ Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN
 | ✅ | `GET /works/mine` | ✔ | `{items}`: own works, drafts included, each with `draftChapterCount` |
 | ✅ | `PATCH /works/:id` | ✔ author | Any of `title, genreId, synopsis (nullable), coverUrl (nullable), status (ongoing\|completed), tags` (tags are replaced). Empty body → 400; not the author → 403 |
 | ✅ | `DELETE /works/:id` | ✔ author | 204. Chapters, tags and likes go with it. **409 if any chapter has been purchased** |
+| ✅ | `GET /works/following` | ✔ | `{items}`: published works of the authors you follow (max 12, newest first); same card format as the catalogue |
 
 ## Chapters (`/works/:workId/chapters`)
 | | Method & path | Auth | Notes |
@@ -71,8 +72,12 @@ Codes: `VALIDATION_ERROR` 400, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN
 | ✅  | `POST /payments/webhook` | Stripe signature | Source of truth; idempotent by `stripe_session_id`. Mounted with a raw body, outside `express.json()` |
 
 ## Social
-| | Method & path | Auth |
-|---|---|---|
-| ✅  | `PATCH /users/me`, `GET /users/:username` | ✔ / – |
-| ✅  | `PUT/DELETE /users/:username/follow` | ✔ |
-| ✅  | `GET /notifications`, `POST /notifications/read-all`, `POST /notifications/:id/read` | ✔ |
+| | Method & path | Auth | Notes |
+|---|---|---|---|
+| ✅ | `GET /users/:username` | – | Public profile: no email; only works with a published chapter |
+| ✅ | `PATCH /users/me` | ✔ | Any of `displayName` (1–60), `bio` (≤500), `avatarUrl` (http/https); empty strings become null; empty body → 400 |
+| ✅ | `PUT/DELETE /users/:username/follow` | ✔ | Idempotent; cannot follow yourself (400); returns `{followerCount, following}` |
+| ✅ | `PUT/DELETE /works/:id/like` | ✔ | Idempotent; returns `{likeCount, liked}` |
+| ✅ | `GET/POST /works/:id/chapters/:n/comments` | optional / ✔ | 1–2000 characters; newest first (max 200) |
+| ✅ | `GET /notifications` | ✔ | 50 most recent + `unreadCount`; types `new_chapter`, `new_comment` |
+| ✅ | `POST /notifications/read-all`, `POST /notifications/:id/read` | ✔ | Only your own notifications |
